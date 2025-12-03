@@ -1,0 +1,288 @@
+{% extends "main/base.html" %}
+{% block page_content %}
+<style>
+    .register-pet-container {
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+    }
+
+    .register-pet-form {
+        background: white;
+        padding: 40px;
+        border: 2px solid black;
+        border-radius: 0;
+    }
+
+    .register-pet-header {
+        color: black;
+        font-size: 28px;
+        text-align: center;
+        margin-bottom: 30px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        color: black;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid black;
+        background: white;
+        color: black;
+        font-size: 16px;
+        outline: none;
+    }
+
+    .form-group input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid black;
+        background: white;
+        color: black;
+        font-size: 16px;
+        outline: none;
+    }
+
+    /* Pet Traits Section Styles */
+    .traits-section {
+        margin-bottom: 20px;
+    }
+
+    .traits-section label {
+        display: block;
+        color: black;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .traits-checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+        max-height: 200px;
+        overflow-y: auto;
+        padding: 15px;
+        border: 2px solid #ccc;
+        background: #f9f9f9;
+        margin-top: 10px;
+    }
+
+    .trait-checkbox-item {
+        display: flex;
+        align-items: center;
+        padding: 5px;
+        border: 1px solid #ddd;
+        background: white;
+    }
+
+    .trait-checkbox-item input[type="checkbox"] {
+        margin-right: 8px;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: black;
+    }
+
+    .trait-checkbox-item label {
+        font-weight: normal;
+        margin-bottom: 0;
+        cursor: pointer;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .trait-emoji {
+        font-size: 16px;
+        margin-right: 5px;
+    }
+
+    .register-btn {
+        width: 100%;
+        padding: 15px;
+        background: black;
+        color: white;
+        border: 2px solid black;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 20px;
+        text-transform: uppercase;
+        transition: all 0.3s;
+    }
+
+    .register-btn:hover {
+        background: white;
+        color: black;
+    }
+
+    /* File input styling */
+    input[type="file"] {
+        cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+        background: black;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        margin-right: 10px;
+        cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: #333;
+    }
+
+    /* Traits info text */
+    .traits-info {
+        color: #666;
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .register-pet-container {
+            max-width: 95%;
+            padding: 10px;
+        }
+        
+        .register-pet-form {
+            padding: 25px;
+        }
+        
+        .traits-checkbox-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            max-height: 250px;
+        }
+    }
+</style>
+
+<div class="register-pet-container">
+    <form method="POST" class="register-pet-form" enctype="multipart/form-data">
+        {% csrf_token %}
+        <p class="register-pet-header">Register Pet</p>
+
+        <div class="form-group">
+            <label for="pet-name">Pet Name *</label>
+            <input type="text" name="pet-name" placeholder="Enter Pet Name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="pet-age">Pet Age *</label>
+            <input type="number" name="pet-age" placeholder="Enter Pet Age" min="0" max="30" required>
+        </div>
+
+        <div class="form-group">
+            <label for="pet-species">Pet Species *</label>
+            <input type="text" name="pet-species" placeholder="Enter what type of Species" required>
+        </div>
+
+        <div class="form-group">
+            <label for="pet-breed">Pet Breed *</label>
+            <input type="text" name="pet-breed" placeholder="Enter Pet's Breed" required>
+        </div>
+
+        <!-- Pet Traits Section (ADDED THIS) -->
+        <div class="traits-section">
+            <label for="pet-traits">Pet Traits (Optional)</label>
+            <span class="traits-info">Select up to 10 traits that describe the pet</span>
+            
+            {% if traits %}
+                <div class="traits-checkbox-grid">
+                    {% for trait in traits %}
+                    <div class="trait-checkbox-item">
+                        <input type="checkbox" name="pet_traits" value="{{ trait.trait_id }}" id="trait_{{ trait.trait_id }}">
+                        <label for="trait_{{ trait.trait_id }}">
+                            {% if trait.trait_emoji %}
+                            <span class="trait-emoji">{{ trait.trait_emoji }}</span>
+                            {% endif %}
+                            {{ trait.trait_name }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #999; font-style: italic; padding: 10px; border: 1px dashed #ccc;">
+                    No traits available. Please add traits in the admin panel first.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="pet-medical">Pet Medical History (Optional)</label>
+            <input type="file" name="pet_med_history" id="pet-medical" accept="image/*,.pdf">
+        </div>
+
+        <div class="form-group">
+            <label for="pet-image">Pet Picture *</label>
+            <input type="file" name="pet_image" id="pet-image" accept="image/*" required>
+            <small style="color: #666; margin-top: 5px; display: block;">
+                Upload a clear photo of the pet
+            </small>
+        </div>
+
+        <button type="submit" class="register-btn">Register Pet</button>
+    </form>
+</div>
+
+<script>
+    // Optional: Display image preview
+    document.getElementById('pet-image').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Remove any existing preview
+                const existingPreview = document.querySelector('.image-preview');
+                if (existingPreview) {
+                    existingPreview.remove();
+                }
+                
+                // Create preview
+                const preview = document.createElement('div');
+                preview.className = 'image-preview';
+                preview.innerHTML = `
+                    <div style="margin-top: 10px; padding: 10px; border: 1px solid #ddd; display: inline-block;">
+                        <img src="${e.target.result}" style="max-width: 150px; max-height: 150px;">
+                        <p style="margin-top: 5px; font-size: 12px; color: #666;">Selected image preview</p>
+                    </div>
+                `;
+                document.getElementById('pet-image').parentNode.appendChild(preview);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Optional: Limit number of traits selected
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkboxes = document.querySelectorAll('input[name="pet_traits"]');
+        const maxTraits = 10;
+        
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const checkedCount = document.querySelectorAll('input[name="pet_traits"]:checked').length;
+                if (checkedCount > maxTraits) {
+                    alert(`You can only select up to ${maxTraits} traits.`);
+                    this.checked = false;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

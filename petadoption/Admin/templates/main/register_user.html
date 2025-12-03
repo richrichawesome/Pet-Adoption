@@ -1,0 +1,327 @@
+<html>
+    <head>
+        <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f5f5f5;
+        }
+
+        /* Register Container */
+        .register-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .register-form {
+            background-color: #ffffff;
+            padding: 40px 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 2px solid #000000;
+        }
+
+        /* Register Header */
+        .register-header {
+            color: #000000;
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .register-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: #000000;
+            border-radius: 2px;
+        }
+
+        /* Form Input Containers */
+        .username-container,
+        .password-container,
+        .confirm-password-container,
+        .fname-container,
+        .lname-container,
+        .email-container {
+            margin-bottom: 20px;
+        }
+
+        .username-container label,
+        .password-container label,
+        .confirm-password-container label,
+        .fname-container label,
+        .lname-container label,
+        .email-container label {
+            display: block;
+            color: #000000;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Input Fields */
+        .username-container input,
+        .password-container input,
+        .confirm-password-container input,
+        .fname-container input,
+        .lname-container input,
+        .email-container input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            background-color: transparent;
+            color: #000000;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .username-container input::placeholder,
+        .password-container input::placeholder,
+        .confirm-password-container input::placeholder,
+        .fname-container input::placeholder,
+        .lname-container input::placeholder,
+        .email-container input::placeholder {
+            color: #666666;
+            font-weight: 400;
+        }
+
+        .username-container input:focus,
+        .password-container input:focus,
+        .confirm-password-container input:focus,
+        .fname-container input:focus,
+        .lname-container input:focus,
+        .email-container input:focus {
+            border-color: #000000;
+            background-color: #f8f8f8;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Register Button */
+        .register-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background-color: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .register-btn:hover {
+            background-color: #ffffff;
+            color: #000000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .register-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Error messages */
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ffcdd2;
+            font-size: 14px;
+            display: none; /* Hidden by default */
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Success message */
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c8e6c9;
+            font-size: 14px;
+            display: none; /* Hidden by default */
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Login link */
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #000000;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #000000;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .login-link a:hover {
+            border-bottom: 1px solid #000000;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .register-container {
+                padding: 15px;
+            }
+            
+            .register-form {
+                padding: 30px 25px;
+            }
+            
+            .register-header {
+                font-size: 24px;
+                margin-bottom: 25px;
+            }
+            
+            .username-container input,
+            .password-container input,
+            .confirm-password-container input,
+            .fname-container input,
+            .lname-container input,
+            .email-container input {
+                padding: 12px 14px;
+                font-size: 15px;
+            }
+            
+            .register-btn {
+                padding: 14px;
+                font-size: 15px;
+            }
+        }
+        </style>
+    </head>
+    <body>
+        <div class="register-container">
+            <form method="POST" class="register-form" id="registerForm">
+                {% csrf_token %}
+                <p class="register-header">Register</p>
+
+                <!-- Error Message Container -->
+                <div class="error-message" id="errorMessage"></div>
+                
+                <!-- Success Message Container -->
+                <div class="success-message" id="successMessage"></div>
+
+                <div class="username-container">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+
+                <div class="password-container">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="confirm-password-container">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter your password" required>
+                </div>
+
+                <div class="fname-container">
+                    <label for="fname">First Name</label>
+                    <input type="text" id="fname" name="fname" placeholder="Enter your First Name" required>
+                </div>
+
+                <div class="lname-container">
+                    <label for="lname">Last Name</label>
+                    <input type="text" id="lname" name="lname" placeholder="Enter your Last Name" required>
+                </div>
+
+                <div class="email-container">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your Email Address" required>
+                </div>
+
+                <button type="submit" class="register-btn">Register</button>
+                
+                <div class="login-link">
+                    Already have an account? <a href="{% url 'login' %}">Login here</a>
+                </div>
+            </form>
+        </div>
+
+        <script>
+            document.getElementById('registerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Clear previous messages
+                document.getElementById('errorMessage').classList.remove('show');
+                document.getElementById('successMessage').classList.remove('show');
+                
+                // Get form values
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm_password').value;
+                const fname = document.getElementById('fname').value;
+                const lname = document.getElementById('lname').value;
+                const email = document.getElementById('email').value;
+                
+                // Validation
+                let errors = [];
+                
+                if (password.length < 8) {
+                    errors.push('Password must be at least 8 characters long');
+                }
+                
+                if (password !== confirmPassword) {
+                    errors.push('Passwords do not match');
+                }
+                
+                if (!email.includes('@') || !email.includes('.')) {
+                    errors.push('Please enter a valid email address');
+                }
+                
+                if (errors.length > 0) {
+                    document.getElementById('errorMessage').innerHTML = errors.join('<br>');
+                    document.getElementById('errorMessage').classList.add('show');
+                    return;
+                }
+                
+                // If validation passes, submit the form
+                this.submit();
+            });
+        </script>
+    </body>
+</html>

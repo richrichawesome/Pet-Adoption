@@ -1,0 +1,182 @@
+<html>
+    <head>
+        <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        /* Login Container */
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .login-form {
+            background-color: #ffffff;
+            padding: 40px 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid #333333;
+        }
+
+        /* Login Header */
+        .login-header {
+            color: #000000;
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 35px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .login-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background-color: #000000;
+            border-radius: 2px;
+        }
+
+        /* Form Input Containers */
+        .username-container,
+        .password-container {
+            margin-bottom: 25px;
+        }
+
+        .username-container label,
+        .password-container label {
+            display: block;
+            color: #000000;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Input Fields */
+        .username-container input,
+        .password-container input {
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 16px;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            background-color: transparent;
+            color: #000000;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .username-container input::placeholder,
+        .password-container input::placeholder {
+            color: #666666;
+            font-weight: 400;
+        }
+
+        .username-container input:focus,
+        .password-container input:focus {
+            border-color: #000000;
+            background-color: #f8f8f8;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Login Button */
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background-color: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: #ffffff;
+            color: #000000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 15px;
+            }
+            
+            .login-form {
+                padding: 30px 25px;
+            }
+            
+            .login-header {
+                font-size: 24px;
+                margin-bottom: 30px;
+            }
+            
+            .username-container input,
+            .password-container input {
+                padding: 13px 15px;
+                font-size: 15px;
+            }
+            
+            .login-btn {
+                padding: 14px;
+                font-size: 15px;
+            }
+        }
+        </style>
+    </head>
+        <body>
+            <div class="login-container">
+                <form method="POST" class="login-form">
+                    {% csrf_token %}
+                    <p class="login-header">Login</p>
+
+                    <div class="username-container">
+                        <label for="username">Username</label>
+                        <input type="text" name="username" placeholder="Enter your username" required>
+                    </div>
+
+                    <div class="password-container">
+                        <label for="password">Password</label>
+                        <input type="password" name="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="login-btn">Login</button>
+                    <p style="margin-top:12px;text-align:center;color:#000;">
+                    No account? <a href="{% url 'register' %}">Register here</a>
+                    </p>
+                </form>
+            </div>
+        </body>
+</html>

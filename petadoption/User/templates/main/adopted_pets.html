@@ -1,0 +1,285 @@
+{% extends "main/base.html" %}
+{% block page_content %}
+<style>
+    .adopted-pets-container {
+        padding: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #333;
+    }
+
+    .page-header h2 {
+        font-size: 32px;
+        color: #333;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .stats-card {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin-bottom: 40px;
+    text-align: left;
+    max-width: 300px;
+    margin-left: 0;
+    margin-right: auto;
+}
+
+.stats-card .stat-number {
+    font-size: 48px;
+    font-weight: bold;
+    color: #4CAF50;
+    margin-bottom: 5px;
+    line-height: 1;
+}
+
+.stats-card .stat-label {
+    font-size: 16px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+    .adopted-pets-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+        margin-top: 40px;
+    }
+
+    .pet-card {
+        background: white;
+        border: 2px solid #333;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .pet-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .pet-image-container {
+        width: 100%;
+        height: 250px;
+        overflow: hidden;
+        background-color: #f5f5f5;
+    }
+
+    .pet-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .pet-card:hover .pet-image {
+        transform: scale(1.05);
+    }
+
+    .pet-info {
+        padding: 20px;
+    }
+
+    .pet-name {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+        text-transform: capitalize;
+    }
+
+    .pet-details {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+
+    .pet-detail-item {
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+    }
+
+    .pet-detail-item i {
+        margin-right: 10px;
+        color: #333;
+        width: 20px;
+    }
+
+    .adoption-info {
+        background-color: #f9f9f9;
+        padding: 15px;
+        border-top: 1px solid #eee;
+        margin-top: 15px;
+        border-radius: 0 0 8px 8px;
+    }
+
+    .adoption-date {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    .adoption-status {
+        display: inline-block;
+        padding: 5px 15px;
+        background-color: #4CAF50;
+        color: white;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+        background: white;
+        border: 2px dashed #ddd;
+        border-radius: 10px;
+        margin-top: 40px;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    .empty-state h3 {
+        font-size: 24px;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .empty-state p {
+        margin-bottom: 20px;
+        font-size: 16px;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .browse-btn {
+        display: inline-block;
+        padding: 12px 30px;
+        background-color: #333;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s;
+    }
+
+    .browse-btn:hover {
+        background-color: #555;
+        transform: translateY(-2px);
+    }
+
+    /* For pet traits */
+    .traits-container {
+        margin-top: 15px;
+    }
+
+    .trait-tag {
+        display: inline-block;
+        background-color: #e0e0e0;
+        padding: 4px 10px;
+        margin: 2px;
+        border-radius: 15px;
+        font-size: 12px;
+        color: #333;
+    }
+</style>
+
+<div class="adopted-pets-container">
+    <div class="page-header">
+        <h2>My Adopted Pets</h2>
+        <p>Pets that have found their forever home with you</p>
+    </div>
+
+    <div class="stats-card">
+        <div class="stat-number">{{ adopted_applications_count }}</div>
+        <div class="stat-label">Adopted Pets</div>
+    </div>
+
+    {% if adopted_pets_list %}
+        <div class="adopted-pets-grid">
+            {% for item in adopted_pets_list %}
+            <div class="pet-card">
+                <div class="pet-image-container">
+                    {% if item.pet.pet_image %}
+                        <img src="{{ item.pet.pet_image.url }}" 
+                             alt="{{ item.pet.pet_name }}" 
+                             class="pet-image">
+                    {% else %}
+                        <img src="/static/default-pet.jpg" 
+                             alt="No image available" 
+                             class="pet-image">
+                    {% endif %}
+                </div>
+                
+                <div class="pet-info">
+                    <div class="pet-name">{{ item.pet.pet_name }}</div>
+                    
+                    <div class="pet-details">
+                        <div class="pet-detail-item">
+                            <i>🐕</i>
+                            <span><strong>Species:</strong> {{ item.pet.pet_species }}</span>
+                        </div>
+                        <div class="pet-detail-item">
+                            <i>🏷️</i>
+                            <span><strong>Breed:</strong> {{ item.pet.pet_breed }}</span>
+                        </div>
+                        <div class="pet-detail-item">
+                            <i>🎂</i>
+                            <span><strong>Age:</strong> {{ item.pet.pet_age }} year{{ item.pet.pet_age|pluralize }}</span>
+                        </div>
+                        
+                        {% if item.pet.traits.all %}
+                        <div class="traits-container">
+                            <strong>Traits:</strong>
+                            {% for trait in item.pet.traits.all %}
+                                <span class="trait-tag">{{ trait.trait_emoji }} {{ trait.trait_name }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="adoption-info">
+                    <div class="adoption-date">
+                        <strong>Adopted on:</strong> {{ item.adoption_date|date:"F d, Y" }}
+                    </div>
+                    <span class="adoption-status">Adopted</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i>🏡</i>
+            <h3>No Adopted Pets Yet</h3>
+            <p>You haven't adopted any pets yet. Browse our available pets to find your perfect companion!</p>
+            <a href="{% url 'adoption_page' %}" class="browse-btn">
+                Browse Available Pets
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

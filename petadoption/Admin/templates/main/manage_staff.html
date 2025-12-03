@@ -1,0 +1,736 @@
+{% extends "main/base.html" %}
+{% block page_content %}
+<style>
+    .manage-staff-container {
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #333;
+    }
+
+    .page-header h2 {
+        font-size: 32px;
+        color: #333;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .page-header p {
+        color: #666;
+        margin-top: 10px;
+        font-size: 16px;
+    }
+
+    .staff-table-container {
+        background: white;
+        border: 2px solid #333;
+        overflow-x: auto;
+        margin-bottom: 30px;
+    }
+
+    .staff-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .staff-table thead {
+        background-color: #333;
+        color: white;
+    }
+
+    .staff-table th {
+        padding: 18px 15px;
+        text-align: left;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .staff-table tbody tr {
+        border-bottom: 1px solid #e0e0e0;
+        transition: background-color 0.3s;
+    }
+
+    .staff-table tbody tr:hover {
+        background-color: #f9f9f9;
+    }
+
+    .staff-table td {
+        padding: 16px 15px;
+        color: #333;
+        vertical-align: middle;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        background-color: #666;
+        color: white;
+    }
+
+    .role-admin {
+        background-color: #d32f2f;
+    }
+
+    .role-staff {
+        background-color: #1976d2;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-active {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .status-inactive {
+        background-color: #f44336;
+        color: white;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .edit-btn {
+        background-color: #333;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 0;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .edit-btn:hover {
+        background-color: white;
+        color: #333;
+        border: 2px solid #333;
+        padding: 6px 18px;
+    }
+
+    .view-btn {
+        background-color: #666;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 0;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .view-btn:hover {
+        background-color: white;
+        color: #666;
+        border: 2px solid #666;
+        padding: 6px 18px;
+    }
+
+    .table-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .search-box {
+        flex-grow: 1;
+        max-width: 400px;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #333;
+        font-size: 16px;
+    }
+
+    .filter-options {
+        display: flex;
+        gap: 10px;
+    }
+
+    .filter-btn {
+        background-color: white;
+        color: #333;
+        border: 2px solid #333;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background-color: #333;
+        color: white;
+    }
+
+    .edit-overlay,
+    .view-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .edit-modal,
+    .view-modal {
+        background: white;
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 30px;
+        border: 3px solid #333;
+        position: relative;
+    }
+
+    .modal-header {
+        border-bottom: 2px solid #333;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        font-size: 24px;
+        color: #333;
+        margin: 0;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #333;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .close-btn:hover {
+        color: #ff0000;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #333;
+        font-size: 16px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        padding-top: 20px;
+        border-top: 1px solid #e0e0e0;
+        margin-top: 20px;
+    }
+
+    .save-btn {
+        background-color: #333;
+        color: white;
+        border: 2px solid #333;
+        padding: 12px 30px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .save-btn:hover {
+        background-color: white;
+        color: #333;
+    }
+
+    .cancel-btn {
+        background-color: #666;
+        color: white;
+        border: 2px solid #666;
+        padding: 12px 30px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .cancel-btn:hover {
+        background-color: white;
+        color: #666;
+    }
+
+    .info-group {
+        margin-bottom: 15px;
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .info-value {
+        font-size: 16px;
+        color: #666;
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .edit-btn, .view-btn {
+            width: 100%;
+            text-align: center;
+        }
+        
+        .table-controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .search-box {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="manage-staff-container">
+    <div class="page-header">
+        <h2>Manage Staff</h2>
+        <p>View and manage all staff members in the system</p>
+    </div>
+
+    <div class="table-controls">
+        <div class="search-box">
+            <input type="text" id="staffSearch" placeholder="Search staff by name, email, or username...">
+        </div>
+        <div class="filter-options">
+            <button class="filter-btn active" data-filter="active">Active</button>
+            <button class="filter-btn" data-filter="inactive">Inactive</button>
+        </div>
+    </div>
+
+    <div class="staff-table-container">
+        {% if staff_members %}
+            <table class="staff-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Registered Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff in staff_members %}
+                    <tr class="staff-row" 
+                        data-status="{% if staff.is_active %}active{% else %}inactive{% endif %}" 
+                        data-role="{{ staff.role.role_name|lower }}">
+                        <td><strong>{{ staff.username }}</strong></td>
+                        <td>{{ staff.user_fname }} {{ staff.user_lname }}</td>
+                        <td>{{ staff.user_email }}</td>
+                        <td>
+                            <span class="role-badge {% if staff.role.role_name == 'Admin' %}role-admin{% else %}role-staff{% endif %}">
+                                {{ staff.role.role_name }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge {% if staff.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                {% if staff.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ staff.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="edit-btn" onclick="openEditModal({{ staff.user_id }})">Edit</button>
+                                <button class="view-btn" onclick="openViewModal({{ staff.user_id }})">View</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align: center; padding: 50px; color: #666; font-size: 18px;">
+                <p>No staff members found.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- edit overlay -->
+<div class="edit-overlay" id="editOverlay">
+    <div class="edit-modal">
+        <div class="modal-header">
+            <h3>Edit Staff Member</h3>
+            <button class="close-btn" onclick="closeEditModal()">&times;</button>
+        </div>
+        
+        <form id="editStaffForm" method="POST">
+            {% csrf_token %}
+            <input type="hidden" id="staffId" name="staff_id">
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="editFirstName">First Name *</label>
+                    <input type="text" id="editFirstName" name="first_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editLastName">Last Name *</label>
+                    <input type="text" id="editLastName" name="last_name" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="editEmail">Email Address *</label>
+                <input type="email" id="editEmail" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="editUsername">Username *</label>
+                <input type="text" id="editUsername" name="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="editStatus">Status</label>
+                <select id="editStatus" name="status">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="editPassword">New Password (Leave empty to keep current)</label>
+                <input type="password" id="editPassword" name="password">
+                <small style="color: #666; font-size: 12px;">Password must be at least 8 characters long</small>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="save-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Overlay Modal -->
+<div class="view-overlay" id="viewOverlay">
+    <div class="view-modal">
+        <div class="modal-header">
+            <h3>Staff Details</h3>
+            <button class="close-btn" onclick="closeViewModal()">&times;</button>
+        </div>
+        
+        <div id="viewModalContent">
+            <div style="text-align: center; padding: 40px;">
+                <p>Loading staff details...</p>
+            </div>
+        </div>
+        
+        <div class="modal-actions">
+            <button type="button" class="cancel-btn" onclick="closeViewModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // Search functionality
+    document.getElementById('staffSearch').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('.staff-row');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    // Filter functionality
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove active class from all buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            const filter = this.getAttribute('data-filter');
+            const rows = document.querySelectorAll('.staff-row');
+            
+            rows.forEach(row => {
+                const status = row.getAttribute('data-status');
+                
+                switch(filter) {
+                    case 'active':
+                        row.style.display = status === 'active' ? '' : 'none';
+                        break;
+                    case 'inactive':
+                        row.style.display = status === 'inactive' ? '' : 'none';
+                        break;
+                    default:
+                        row.style.display = '';
+                }
+            });
+        });
+    });
+
+    // edit modal
+    async function openEditModal(staffId) {
+        console.log('Opening edit modal for staff ID:', staffId);
+        
+        try {
+            document.getElementById('editOverlay').style.display = 'block';
+            
+            const response = await fetch(`/get-staff-data/${staffId}/`);
+            console.log('Response status:', response.status);
+            
+            const data = await response.json();
+            console.log('Response data:', data);
+            
+            if (data.success) {
+                const staff = data.staff;
+                document.getElementById('staffId').value = staff.user_id;
+                document.getElementById('editFirstName').value = staff.user_fname;
+                document.getElementById('editLastName').value = staff.user_lname;
+                document.getElementById('editEmail').value = staff.user_email;
+                document.getElementById('editUsername').value = staff.username;
+                document.getElementById('editStatus').value = staff.is_active ? 'true' : 'false';
+            } else {
+                alert('Error loading staff data: ' + data.message);
+                closeEditModal();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error loading staff data: ' + error.message);
+            closeEditModal();
+        }
+    }
+
+    function closeEditModal() {
+        document.getElementById('editOverlay').style.display = 'none';
+        document.getElementById('editStaffForm').reset();
+    }
+
+    // view modal
+    async function openViewModal(staffId) {
+        console.log('Opening view modal for staff ID:', staffId);
+        
+        try {
+            document.getElementById('viewOverlay').style.display = 'block';
+            
+            const response = await fetch(`/get-staff-details/${staffId}/`);
+            console.log('Response status:', response.status);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('Response data:', data);
+            
+            if (data.success) {
+                const staff = data.staff;
+                
+                const viewContent = `                  
+                    <div class="info-group">
+                        <div class="info-label">Username</div>
+                        <div class="info-value">${staff.username}</div>
+                    </div>
+                    
+                    <div class="info-group">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value">${staff.user_fname} ${staff.user_lname}</div>
+                    </div>
+                    
+                    <div class="info-group">
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value">${staff.user_email}</div>
+                    </div>
+                    
+                    <div class="info-group">
+                        <div class="info-label">Role</div>
+                        <div class="info-value">
+                            <span class="role-badge ${staff.role_name === 'Admin' ? 'role-admin' : 'role-staff'}" style="display: inline-block; margin-top: 5px;">
+                                ${staff.role_name}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-group">
+                        <div class="info-label">Status</div>
+                        <div class="info-value">
+                            <span class="status-badge ${staff.is_active ? 'status-active' : 'status-inactive'}" style="display: inline-block; margin-top: 5px;">
+                                ${staff.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-group">
+                        <div class="info-label">Registered Date</div>
+                        <div class="info-value">${staff.created_at}</div>
+                    </div>
+                    
+                    <div class="info-group">
+                        <div class="info-label">Pets Registered</div>
+                        <div class="info-value">${staff.pets_registered}</div>
+                    </div>
+                `;
+                
+                document.getElementById('viewModalContent').innerHTML = viewContent;
+            } else {
+                document.getElementById('viewModalContent').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #d32f2f;">
+                        <p>Error: ${data.message}</p>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('viewModalContent').innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #d32f2f;">
+                    <p>Error loading staff details: ${error.message}</p>
+                    <p style="font-size: 12px; margin-top: 10px;">Check browser console for details</p>
+                </div>
+            `;
+        }
+    }
+
+    function closeViewModal() {
+        document.getElementById('viewOverlay').style.display = 'none';
+    }
+
+    // submit edit form
+    document.getElementById('editStaffForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const staffId = document.getElementById('staffId').value;
+        
+        const password = formData.get('password');
+        if (password && password.length < 8) {
+            alert('Password must be at least 8 characters long');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/update-staff/${staffId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Staff member updated successfully!');
+                closeEditModal();
+                location.reload();
+            } else {
+                alert('Error updating staff: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error updating staff: ' + error.message);
+        }
+    });
+</script>
+{% endblock %}

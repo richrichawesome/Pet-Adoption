@@ -1,0 +1,983 @@
+{% extends "main/base.html" %}
+{% block page_content %}
+<style>
+    .applications-container {
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #333;
+    }
+
+    .page-header h2 {
+        font-size: 32px;
+        color: #333;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    /* Stats Cards */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: white;
+        border: 2px solid #333;
+        border-radius: 10px;
+        padding: 25px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-number {
+        font-size: 36px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 16px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stat-pending { border-color: #ff9800; }
+    .stat-approved { border-color: #4CAF50; }
+    .stat-rejected { border-color: #f44336; }
+    .stat-total { border-color: #333; }
+
+    /* Applications Table */
+    .applications-table-container {
+        background: white;
+        border: 2px solid #333;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 40px;
+    }
+
+    .table-header {
+        background-color: #333;
+        color: white;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-header h3 {
+        margin: 0;
+        font-size: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .status-pending {
+        background-color: #ff9800;
+        color: white;
+    }
+
+    .status-approved {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .status-rejected {
+        background-color: #f44336;
+        color: white;
+    }
+
+    .approve-btn, .reject-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s;
+    }
+
+    .approve-btn {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .approve-btn:hover {
+        background-color: #388E3C;
+    }
+
+    .reject-btn {
+        background-color: #f44336;
+        color: white;
+    }
+
+    .reject-btn:hover {
+        background-color: #d32f2f;
+    }
+
+    /* Status badges for pet status */
+    .status-available {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .status-adopted {
+        background-color: #2196F3;
+        color: white;
+    }
+
+    .applications-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .applications-table th {
+        background-color: #f5f5f5;
+        padding: 15px;
+        text-align: left;
+        font-weight: bold;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 2px solid #333;
+    }
+
+    .applications-table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+
+    .applications-table tr:hover {
+        background-color: #f9f9f9;
+    }
+
+    .pet-info-cell {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .pet-image-small {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #ddd;
+    }
+
+    .pet-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pet-name {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .pet-type {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .application-details {
+        max-width: 300px;
+    }
+
+    .detail-label {
+        font-weight: bold;
+        color: #333;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 2px;
+    }
+
+    .detail-text {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 8px;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .view-btn, .cancel-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 5px;
+        font-size: 14px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .view-btn {
+        background-color: #333;
+        color: white;
+    }
+
+    .view-btn:hover {
+        background-color: #555;
+    }
+
+    .cancel-btn {
+        background-color: #f44336;
+        color: white;
+    }
+
+    .cancel-btn:hover {
+        background-color: #d32f2f;
+    }
+
+    .cancel-btn:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        color: #666;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    .empty-state h3 {
+        font-size: 24px;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .empty-state p {
+        margin-bottom: 20px;
+        font-size: 16px;
+    }
+
+    .browse-btn {
+        display: inline-block;
+        padding: 12px 30px;
+        background-color: #333;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s;
+    }
+
+    .browse-btn:hover {
+        background-color: #555;
+        transform: translateY(-2px);
+    }
+
+    /* Modal Styles */
+    .application-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .modal-content {
+        background: white;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 30px;
+        border: 3px solid #333;
+        border-radius: 10px;
+        position: relative;
+    }
+
+    .modal-header {
+        border-bottom: 2px solid #333;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        font-size: 28px;
+        color: #333;
+        margin: 0;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 32px;
+        cursor: pointer;
+        color: #333;
+        padding: 0;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: background-color 0.3s;
+    }
+
+    .close-btn:hover {
+        background-color: #f0f0f0;
+    }
+
+    .modal-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .modal-section {
+        padding: 20px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+    }
+
+    .section-title {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 18px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid #333;
+        padding-bottom: 10px;
+    }
+
+    .modal-detail {
+        margin-bottom: 15px;
+    }
+
+    .modal-label {
+        font-weight: bold;
+        color: #333;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+    }
+
+    .modal-value {
+        color: #666;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .id-preview {
+        margin-top: 10px;
+    }
+
+    .id-image {
+        max-width: 100%;
+        max-height: 200px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+    }
+
+    .modal-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        padding-top: 30px;
+        border-top: 2px solid #333;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .modal-body {
+            grid-template-columns: 1fr;
+        }
+        
+        .applications-table {
+            display: block;
+            overflow-x: auto;
+        }
+        
+        .stats-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .applications-container {
+            padding: 20px;
+        }
+        
+        .table-header {
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="applications-container">
+    <div class="page-header">
+        <h2>Adoption Applications</h2>
+        <p>Track the status of pet adoption applications</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-container">
+        <div class="stat-card stat-pending">
+            <div class="stat-number">{{ pending_count }}</div>
+            <div class="stat-label">Pending Applications</div>
+        </div>
+        
+        <div class="stat-card stat-approved">
+            <div class="stat-number">{{ approved_count }}</div>
+            <div class="stat-label">Approved Applications</div>
+        </div>
+        
+        <div class="stat-card stat-rejected">
+            <div class="stat-number">{{ rejected_count }}</div>
+            <div class="stat-label">Rejected Applications</div>
+        </div>
+        
+        <div class="stat-card stat-total">
+            <div class="stat-number">{{ total_applications }}</div>
+            <div class="stat-label">Total Applications</div>
+        </div>
+    </div>
+
+    <!-- Pending Applications Table -->
+    <div class="applications-table-container">
+        <div class="table-header">
+            <h3>Pending Applications ({{ pending_count }})</h3>
+            <span class="status-badge status-pending">Pending Review</span>
+        </div>
+        
+        {% if applications %}
+        <table class="applications-table">
+            <thead>
+                <tr>
+                    <th>Pet Information</th>
+                    <th>Application Details</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in applications %}
+                <tr data-application-id="{{ application.adopt_id }}">
+                    <td>
+                        <div class="pet-info-cell">
+                            {% if application.pet.pet_image %}
+                                <img src="{{ application.pet.pet_image.url }}" 
+                                     alt="{{ application.pet.pet_name }}" 
+                                     class="pet-image-small">
+                            {% else %}
+                                <img src="/static/default-pet.jpg" 
+                                     alt="No image available" 
+                                     class="pet-image-small">
+                            {% endif %}
+                            <div class="pet-details">
+                                <div class="pet-name">{{ application.pet.pet_name }}</div>
+                                <div class="pet-type">
+                                    {{ application.pet.pet_species }} • {{ application.pet.pet_breed }} • {{ application.pet.pet_age }} year{{ application.pet.pet_age|pluralize }}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="application-details">
+                            <div class="detail-label">Home Environment</div>
+                            <div class="detail-text" title="{{ application.home_environment }}">
+                                {{ application.home_environment|truncatechars:100 }}
+                            </div>
+                            <div class="detail-label">Pet Experience</div>
+                            <div class="detail-text" title="{{ application.experience_with_pets }}">
+                                {{ application.experience_with_pets|truncatechars:100 }}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {{ application.submitted_at|date:"M d, Y" }}<br>
+                        <small>{{ application.submitted_at|date:"h:i A" }}</small>
+                    </td>
+                    <td>
+                        <span class="status-badge status-pending">{{ application.adopt_status|title }}</span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="view-btn" onclick="viewApplicationDetails({{ application.adopt_id }})">
+                                View Details
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if applications.has_other_pages %}
+        <div style="padding: 20px; text-align: center;">
+            <div class="pagination">
+                <ul style="display: inline-flex; gap: 10px; list-style: none; padding: 0;">
+                    {% if applications.has_previous %}
+                        <li><a href="?page=1" style="padding: 10px 15px; border: 2px solid #333; text-decoration: none; color: #333;">&laquo; First</a></li>
+                        <li><a href="?page={{ applications.previous_page_number }}" style="padding: 10px 15px; border: 2px solid #333; text-decoration: none; color: #333;">Previous</a></li>
+                    {% endif %}
+
+                    {% for num in applications.paginator.page_range %}
+                        {% if applications.number == num %}
+                            <li><span style="padding: 10px 15px; background-color: #333; color: white; border: 2px solid #333;">{{ num }}</span></li>
+                        {% elif num > applications.number|add:'-3' and num < applications.number|add:'3' %}
+                            <li><a href="?page={{ num }}" style="padding: 10px 15px; border: 2px solid #333; text-decoration: none; color: #333;">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if applications.has_next %}
+                        <li><a href="?page={{ applications.next_page_number }}" style="padding: 10px 15px; border: 2px solid #333; text-decoration: none; color: #333;">Next</a></li>
+                        <li><a href="?page={{ applications.paginator.num_pages }}" style="padding: 10px 15px; border: 2px solid #333; text-decoration: none; color: #333;">Last &raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="empty-state">
+            <i>🐾</i>
+            <h3>No Pending Applications</h3>
+            <p>You haven't submitted any adoption applications yet.</p>
+            <a href="{% url 'adoption_page' %}" class="browse-btn">
+                Browse Available Pets
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Application Details Modal -->
+<div class="application-modal" id="applicationModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Application Details</h3>
+            <button class="close-btn" onclick="closeApplicationModal()">&times;</button>
+        </div>
+        
+        <div class="modal-body" id="modalBody">
+            <!-- Content will be loaded dynamically -->
+            <div style="text-align: center; padding: 40px; grid-column: 1 / -1;">
+                <p>Loading application details...</p>
+            </div>
+        </div>
+        
+        <div class="modal-actions" id="modalActions">
+            <button type="button" class="cancel-btn" onclick="closeApplicationModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // CSRF token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+    let currentApplicationId = null;
+    let isAdminOrStaff = {{ is_admin_or_staff|yesno:"true,false" }};
+
+    // View application details
+    async function viewApplicationDetails(applicationId) {
+        currentApplicationId = applicationId;
+        
+        try {
+            document.getElementById('applicationModal').style.display = 'block';
+            
+            // Show loading state
+            document.getElementById('modalBody').innerHTML = `
+                <div style="text-align: center; padding: 40px; grid-column: 1 / -1;">
+                    <p>Loading application details...</p>
+                </div>
+            `;
+            
+            // Fetch application details
+            const response = await fetch(`/get-application-details/${applicationId}/`);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            const app = data;
+            
+            // Format date
+            const submittedDate = new Date(app.submitted_at);
+            const formattedDate = submittedDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            // Create modal content - show different content based on user role
+            let modalContent = `
+                <div class="modal-section">
+                    <div class="section-title">Pet Information</div>
+                    
+                    <div class="pet-info-cell" style="margin-bottom: 20px;">
+                        <div style="width: 100px; height: 100px; background-color: #f5f5f5; border-radius: 8px; border: 2px solid #ddd; display: flex; align-items: center; justify-content: center;">
+                            <img src="${app.pet_image_url || '/static/default-pet.jpg'}" 
+                                 alt="${app.pet_name}" 
+                                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">
+                        </div>
+                        <div class="pet-details">
+                            <div class="pet-name" style="font-size: 20px;">${app.pet_name}</div>
+                            <div class="pet-type" style="font-size: 16px;">
+                                <strong>Species:</strong> ${app.pet_species}<br>
+                                <strong>Breed:</strong> ${app.pet_breed}<br>
+                                <strong>Age:</strong> ${app.pet_age} year${app.pet_age !== 1 ? 's' : ''}<br>
+                                <strong>Status:</strong> <span class="status-badge ${app.pet_status === 'available' ? 'status-pending' : 'status-approved'}">${app.pet_status}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-section">
+                    <div class="section-title">Application Information</div>
+                    
+                    <div class="modal-detail">
+                        <div class="modal-label">Application ID</div>
+                        <div class="modal-value">#${app.application_id}</div>
+                    </div>
+                    
+                    <div class="modal-detail">
+                        <div class="modal-label">Status</div>
+                        <div class="modal-value">
+                            <span class="status-badge ${app.adopt_status === 'pending' ? 'status-pending' : app.adopt_status === 'approved' ? 'status-approved' : 'status-rejected'}">
+                                ${app.adopt_status}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-detail">
+                        <div class="modal-label">Submitted Date</div>
+                        <div class="modal-value">${formattedDate}</div>
+                    </div>`;
+            
+            // Add applicant info for admin/staff
+            if (isAdminOrStaff) {
+                modalContent += `
+                    <div class="modal-detail">
+                        <div class="modal-label">Applicant</div>
+                        <div class="modal-value">${app.user_name}</div>
+                    </div>
+                    
+                    <div class="modal-detail">
+                        <div class="modal-label">Applicant Email</div>
+                        <div class="modal-value">${app.user_email}</div>
+                    </div>`;
+            }
+            
+            modalContent += `
+                    <div class="modal-detail">
+                        <div class="modal-label">Home Environment</div>
+                        <div class="modal-value">${app.home_environment}</div>
+                    </div>
+                    
+                    <div class="modal-detail">
+                        <div class="modal-label">Experience with Pets</div>
+                        <div class="modal-value">${app.experience_with_pets}</div>
+                    </div>
+                    
+                    <div class="modal-detail">
+                        <div class="modal-label">Reason for Adoption</div>
+                        <div class="modal-value">${app.reason_for_adoption}</div>
+                    </div>
+                    
+                    <div class="modal-detail">
+                        <div class="modal-label">ID Upload</div>
+                        <div class="modal-value">
+                            <div class="id-preview">
+                                <img src="${app.id_upload_url}" 
+                                     alt="ID Upload" 
+                                     class="id-image">
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            
+            document.getElementById('modalBody').innerHTML = modalContent;
+            
+            // Update modal actions based on user role
+            let modalActions = '';
+            if (isAdminOrStaff) {
+                modalActions = `
+                    <button type="button" class="approve-btn" onclick="showApproveForm()">Approve</button>
+                    <button type="button" class="reject-btn" onclick="showRejectForm()">Reject</button>
+                    <button type="button" class="cancel-btn" onclick="closeApplicationModal()">Close</button>
+                `;
+            } else {
+                modalActions = `
+                    <button type="button" class="cancel-btn" onclick="closeApplicationModal()">Close</button>
+                `;
+            }
+            document.getElementById('modalActions').innerHTML = modalActions;
+            
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('modalBody').innerHTML = `
+                <div style="text-align: center; padding: 40px; grid-column: 1 / -1; color: #d32f2f;">
+                    <p>Error loading application details: ${error.message}</p>
+                </div>
+            `;
+        }
+    }
+
+    // Show approve form for admin/staff
+    function showApproveForm() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center;">
+                <h3 style="color: #4CAF50; margin-bottom: 20px;">Approve Adoption Application</h3>
+                <p style="margin-bottom: 20px;">Are you sure you want to approve this adoption application?</p>
+                
+                <div style="background-color: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <p style="font-weight: bold; margin-bottom: 10px;">Approval will:</p>
+                    <ul style="text-align: left; display: inline-block; margin: 0 auto;">
+                        <li>Change the application status to "Approved"</li>
+                        <li>Change the pet status to "Adopted"</li>
+                        <li>Create an adoption review record</li>
+                        <li>Notify the applicant</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <label for="approveComments" style="display: block; text-align: left; margin-bottom: 10px; font-weight: bold;">Review Comments (Optional):</label>
+                    <textarea id="approveComments" rows="4" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; margin-bottom: 20px;" placeholder="Enter any comments for the approval..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button type="button" class="cancel-btn" onclick="viewApplicationDetails(${currentApplicationId})">Back</button>
+                    <button type="button" class="approve-btn" onclick="confirmApprove()">Confirm Approval</button>
+                </div>
+            </div>
+        `;
+        
+        // Update modal actions
+        document.getElementById('modalActions').innerHTML = `
+            <button type="button" class="cancel-btn" onclick="closeApplicationModal()">Cancel</button>
+        `;
+    }
+
+    // Show reject form for admin/staff
+    function showRejectForm() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center;">
+                <h3 style="color: #f44336; margin-bottom: 20px;">Reject Adoption Application</h3>
+                <p style="margin-bottom: 20px;">Are you sure you want to reject this adoption application?</p>
+                
+                <div style="background-color: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <p style="font-weight: bold; margin-bottom: 10px;">Rejection will:</p>
+                    <ul style="text-align: left; display: inline-block; margin: 0 auto;">
+                        <li>Change the application status to "Rejected"</li>
+                        <li>Create an adoption review record</li>
+                        <li>Notify the applicant</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <label for="rejectComments" style="display: block; text-align: left; margin-bottom: 10px; font-weight: bold;">Reason for Rejection (Required):</label>
+                    <textarea id="rejectComments" rows="4" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; margin-bottom: 20px;" placeholder="Enter reason for rejection..." required></textarea>
+                    <small style="display: block; text-align: left; color: #666; margin-bottom: 20px;">Please provide a reason for rejection to help the applicant understand your decision.</small>
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button type="button" class="cancel-btn" onclick="viewApplicationDetails(${currentApplicationId})">Back</button>
+                    <button type="button" class="reject-btn" onclick="confirmReject()">Confirm Rejection</button>
+                </div>
+            </div>
+        `;
+        
+        // Update modal actions
+        document.getElementById('modalActions').innerHTML = `
+            <button type="button" class="cancel-btn" onclick="closeApplicationModal()">Cancel</button>
+        `;
+    }
+
+    // Confirm approval
+    async function confirmApprove() {
+        const reviewContent = document.getElementById('approveComments').value || 'Application approved.';
+        
+        try {
+            const response = await fetch(`/approve-application/${currentApplicationId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ review_content: reviewContent })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Application approved successfully!');
+                closeApplicationModal();
+                location.reload(); // Reload to update the list
+            } else {
+                alert('Error approving application: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error approving application: ' + error.message);
+        }
+    }
+
+    // Confirm rejection
+    async function confirmReject() {
+        const reviewContent = document.getElementById('rejectComments').value;
+        
+        if (!reviewContent.trim()) {
+            alert('Please provide a reason for rejection.');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/reject-application/${currentApplicationId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ review_content: reviewContent })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Application rejected successfully!');
+                closeApplicationModal();
+                location.reload(); // Reload to update the list
+            } else {
+                alert('Error rejecting application: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error rejecting application: ' + error.message);
+        }
+    }
+
+    // Cancel application (for regular users)
+    async function cancelApplication(applicationId) {
+        if (!confirm('Are you sure you want to cancel this application? This action cannot be undone.')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/cancel-application/${applicationId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({})
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Application cancelled successfully!');
+                location.reload(); // Reload to update the list
+            } else {
+                alert('Error cancelling application: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error cancelling application: ' + error.message);
+        }
+    }
+
+    // Close application modal
+    function closeApplicationModal() {
+        document.getElementById('applicationModal').style.display = 'none';
+        currentApplicationId = null;
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('applicationModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeApplicationModal();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends "main/base.html" %}
+{% block page_content %}
+<style>
+    .admin-dashboard {
+        padding: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .dashboard-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #333;
+    }
+
+    .dashboard-header h2 {
+        font-size: 32px;
+        color: #333;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: white;
+        border: 2px solid #333;
+        padding: 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .stat-card h3 {
+        font-size: 18px;
+        color: #666;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .stat-number {
+        font-size: 48px;
+        font-weight: bold;
+        color: #333;
+        margin: 20px 0;
+    }
+
+    .stat-icon {
+        font-size: 40px;
+        margin-bottom: 15px;
+        color: #333;
+    }
+
+    .available-pets {
+        border-top: 4px solid #4CAF50;
+    }
+
+    .adopted-pets {
+        border-top: 4px solid #2196F3;
+    }
+
+    .pending-applications {
+        border-top: 4px solid #FF9800;
+    }
+
+    .active-staff {
+        border-top: 4px solid #9C27B0;
+    }
+
+    .recent-activity {
+        background: white;
+        border: 2px solid #333;
+        padding: 30px;
+        margin-top: 30px;
+    }
+
+    .recent-activity h3 {
+        font-size: 22px;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #eee;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .activity-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .activity-item {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        transition: background 0.3s;
+    }
+
+    .activity-item:hover {
+        background: #f9f9f9;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #333;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 18px;
+    }
+
+    .activity-content {
+        flex-grow: 1;
+    }
+
+    .activity-content strong {
+        color: #333;
+        font-weight: 600;
+    }
+
+    .activity-time {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .dashboard-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 40px;
+    }
+
+    .dashboard-link {
+        background: #333;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        text-decoration: none;
+        border: 2px solid #333;
+        transition: all 0.3s;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .dashboard-link:hover {
+        background: white;
+        color: #333;
+        text-decoration: none;
+    }
+
+    .no-data {
+        text-align: center;
+        color: #666;
+        font-style: italic;
+        padding: 20px;
+    }
+</style>
+    <div class="admin-dashboard">
+    <div class="dashboard-header">
+        <h2>Admin Dashboard</h2>
+        <p>Welcome back, {{ user.username }}!</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card available-pets">
+            <div class="stat-icon">🐾</div>
+            <h3>Available Pets</h3>
+            <div class="stat-number">{{ available_pets_count }}</div>
+            <p>Ready for adoption</p>
+        </div>
+
+        <div class="stat-card adopted-pets">
+            <div class="stat-icon">🏠</div>
+            <h3>Adopted Pets</h3>
+            <div class="stat-number">{{ adopted_pets_count }}</div>
+            <p>Found their forever homes</p>
+        </div>
+
+        <div class="stat-card pending-applications">
+            <div class="stat-icon">📋</div>
+            <h3>Pending Applications</h3>
+            <div class="stat-number">{{ pending_applications_count }}</div>
+            <p>Awaiting review</p>
+        </div>
+
+        <div class="stat-card active-staff">
+            <div class="stat-icon">👥</div>
+            <h3>Active Staff</h3>
+            <div class="stat-number">{{ staff_count }}</div>
+            <p>Team members</p>
+        </div>
+
+        <div class="recent-activity">
+        <h3>Recent Activity</h3>
+        {% if recent_pets %}
+            <ul class="activity-list">
+                {% for pet in recent_pets %}
+                <li class="activity-item">
+                    <div class="activity-icon">🐕</div>
+                    <div class="activity-content">
+                        <strong>{{ pet.pet_name }}</strong> - {{ pet.pet_species }} ({{ pet.pet_breed }}) 
+                        was registered by {{ pet.user.user_fname }}
+                        <div class="activity-time">{{ pet.registered_at|date:"M d, Y H:i" }}</div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="no-data">No recent activity to display</div>
+        {% endif %}
+        </div>
+
+        <div class="dashboard-links">
+            <a href="{% url 'add_pet' %}" class="dashboard-link">➕ Register New Pet</a>
+            <a href="{% url 'add_user' %}" class="dashboard-link">👥 Add Staff Member</a>
+            <a href="#" class="dashboard-link">📊 View Logs</a>
+            <a href="#" class="dashboard-link">⚙️ Manage Profile</a>
+        </div>
+    </div>
+{% endblock %}
