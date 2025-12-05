@@ -420,11 +420,15 @@
                         </td>
                         <td>{{ staff.created_at|date:"M d, Y" }}</td>
                         <td>
-                            <div class="action-buttons">
-                                <button class="edit-btn" onclick="openEditModal({{ staff.user_id }})">Edit</button>
-                                <button class="view-btn" onclick="openViewModal({{ staff.user_id }})">View</button>
-                            </div>
-                        </td>
+    <div class="action-buttons">
+        <button class="edit-btn" onclick="openEditModal({{ staff.user_id }})">Edit</button>
+        <button class="view-btn" onclick="openViewModal({{ staff.user_id }})">View</button>
+        <button class="delete-btn" onclick="confirmDelete({{ staff.user_id }}, '{{ staff.username }}')" 
+                style="background-color: #d32f2f; color: white; border: none; padding: 8px 20px; border-radius: 0; cursor: pointer; font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s;">
+            Delete
+        </button>
+    </div>
+</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -732,5 +736,34 @@
             alert('Error updating staff: ' + error.message);
         }
     });
+    function confirmDelete(userId, username) {
+        if (confirm(`Are you sure you want to delete staff member "${username}"? This action cannot be undone.`)) {
+            deleteStaff(userId);
+        }
+    }
+    
+    async function deleteStaff(userId) {
+        try {
+            const response = await fetch(`/delete-staff/${userId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json',
+                },
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Staff member deleted successfully!');
+                location.reload();
+            } else {
+                alert('Error deleting staff: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error deleting staff: ' + error.message);
+        }
+    }
 </script>
 {% endblock %}

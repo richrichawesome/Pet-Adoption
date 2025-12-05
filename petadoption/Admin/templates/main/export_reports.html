@@ -1,0 +1,182 @@
+{% extends "main/base.html" %}
+{% block page_content %}
+<style>
+    .reports-container {
+        padding: 30px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #333;
+    }
+
+    .page-header h2 {
+        font-size: 32px;
+        color: #333;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .reports-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+    }
+
+    .report-card {
+        background: white;
+        border: 3px solid #333;
+        padding: 30px;
+        text-align: center;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+
+    .report-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .report-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .report-card h3 {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+
+    .report-card p {
+        color: #666;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    .export-form {
+        background: white;
+        border: 2px solid #333;
+        padding: 25px;
+        margin-top: 30px;
+        border-radius: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #333;
+        font-size: 16px;
+    }
+
+    .export-btn {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 16px;
+        width: 100%;
+    }
+
+    .export-btn:hover {
+        background: #45a049;
+    }
+</style>
+
+<div class="reports-container">
+    <div class="page-header">
+        <h2>Export Reports</h2>
+        <p>Generate and export system reports for analysis</p>
+    </div>
+
+    <div class="reports-grid">
+        <div class="report-card">
+            <div class="report-icon">📊</div>
+            <h3>Adoption Report</h3>
+            <p>Export all adoption applications with status, dates, and applicant information.</p>
+            <button onclick="showAdoptionForm()" style="background: #333; color: white; border: none; padding: 12px 25px; font-weight: bold; cursor: pointer;">
+                Export Adoption Report
+            </button>
+        </div>
+
+        <div class="report-card">
+            <div class="report-icon">📋</div>
+            <h3>Audit Trail</h3>
+            <p>Export complete system activity logs with user actions and timestamps.</p>
+            <a href="{% url 'export_logs' %}" style="background: #333; color: white; border: none; padding: 12px 25px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block;">
+                Export Audit Logs
+            </a>
+        </div>
+
+        <div class="report-card">
+            <div class="report-icon">🐾</div>
+            <h3>Pet Inventory</h3>
+            <p>Export complete list of all pets with their status, species, and breed information.</p>
+            <button onclick="showPetForm()" style="background: #333; color: white; border: none; padding: 12px 25px; font-weight: bold; cursor: pointer;">
+                Export Pet Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Adoption Report Form -->
+    <div id="adoptionForm" class="export-form" style="display: none;">
+        <h3 style="margin-top: 0; margin-bottom: 20px;">Adoption Report Export</h3>
+        <form method="GET" action="{% url 'export_adoption_report' %}">
+            <div class="form-group">
+                <label for="date_from">Date From (optional)</label>
+                <input type="date" id="date_from" name="date_from">
+            </div>
+            
+            <div class="form-group">
+                <label for="date_to">Date To (optional)</label>
+                <input type="date" id="date_to" name="date_to">
+            </div>
+            
+            <button type="submit" class="export-btn">
+                <i class="fas fa-download"></i> Export to CSV
+            </button>
+        </form>
+    </div>
+
+    <!-- Pet Report Form -->
+    <div id="petForm" class="export-form" style="display: none;">
+        <h3 style="margin-top: 0; margin-bottom: 20px;">Pet Inventory Export</h3>
+        <p>Export complete pet inventory (Coming Soon)</p>
+        <button class="export-btn" disabled>
+            <i class="fas fa-download"></i> Export to CSV (Coming Soon)
+        </button>
+    </div>
+</div>
+
+<script>
+    function showAdoptionForm() {
+        document.getElementById('adoptionForm').style.display = 'block';
+        document.getElementById('petForm').style.display = 'none';
+    }
+    
+    function showPetForm() {
+        document.getElementById('petForm').style.display = 'block';
+        document.getElementById('adoptionForm').style.display = 'none';
+    }
+</script>
+{% endblock %}

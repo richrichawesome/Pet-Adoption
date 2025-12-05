@@ -149,7 +149,42 @@ def update_staff(request, user_id):
     except Exception as e:
         return JsonResponse({'success': False, 'message': str(e)})
 
-# AJAX view to delete staff (removed but keeping for reference)
+# In Admin/views/manage_staff_views.py, add this function:
 def delete_staff(request, user_id):
-    """This function is removed but kept for reference"""
-    return JsonResponse({'success': False, 'message': 'Delete functionality removed'})
+    """Delete staff member"""
+    user_id_session = request.session.get('user_id')
+    
+    if not user_id_session:
+        return JsonResponse({'success': False, 'message': 'Not logged in'})
+    
+    try:
+        current_user = User.objects.get(pk=user_id_session)
+        
+        # Check if trying to delete yourself
+        if int(user_id) == current_user.user_id:
+            return JsonResponse({'success': False, 'message': 'Cannot delete your own account'})
+        
+        staff = User.objects.get(user_id=user_id)
+        
+        # Get staff info before deletion
+        staff_info = f"{staff.username} ({staff.user_fname} {staff.user_lname})"
+        
+        # Soft delete (set inactive)
+        staff.is_active = False
+        staff.save()
+        
+        # Log the deletion
+        from ..utils import log_audit
+        log_audit(
+            current_user,
+            "Delete Staff",
+            f"Deactivated staff member: {staff_info}",
+            request
+        )
+        
+        return JsonResponse({'success': True, 'message': 'Staff member deactivated successfully'})
+        
+    except User.DoesNotExist:
+        return JsonResponse({'success': False, 'message': 'Staff member not found'})
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)})

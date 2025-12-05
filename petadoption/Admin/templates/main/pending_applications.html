@@ -678,15 +678,23 @@
             
             const app = data;
             
-            // Format date
-            const submittedDate = new Date(app.submitted_at);
-            const formattedDate = submittedDate.toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
+           // Format date
+let formattedDate = 'N/A';
+try {
+    const submittedDate = new Date(app.submitted_at);
+    if (!isNaN(submittedDate.getTime())) {
+        formattedDate = submittedDate.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+} catch (e) {
+    console.error('Error formatting date:', e);
+    formattedDate = app.submitted_at || 'N/A';
+}
             
             // Create modal content - show different content based on user role
             let modalContent = `

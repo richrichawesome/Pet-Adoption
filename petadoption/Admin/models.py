@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.hashers import check_password
+from django.utils.timezone import now  # ADD THIS IMPORT
 
 class Role(models.Model):
     role_id = models.AutoField(primary_key=True)
@@ -68,8 +69,18 @@ class Adoption_Applicaiton(models.Model):
         ('rejected', 'Rejected'),
     ])
     submitted_at = models.DateTimeField(auto_now_add=True)
-    user = models.ForeignKey(User, on_delete=models.CASCADE) #user fk
-    pet = models.ForeignKey(Pet, on_delete=models.CASCADE) #pet fk
+    updated_at = models.DateTimeField(auto_now=True)  # ADD THIS LINE
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE)
+    
+    def save(self, *args, **kwargs):
+        # Update the updated_at timestamp when status changes
+        if self.pk:
+            orig = Adoption_Applicaiton.objects.get(pk=self.pk)
+            if orig.adopt_status != self.adopt_status:
+                from django.utils.timezone import now  # MOVE IMPORT HERE or use the imported 'now'
+                self.updated_at = now()  # CHANGE THIS LINE
+        super().save(*args, **kwargs)
 
 class Adoption_Review(models.Model):
     review_id = models.AutoField(primary_key=True)
@@ -81,3 +92,20 @@ class Adoption_Review(models.Model):
     reviewed_at = models.DateTimeField(auto_now_add=True)
     adoption = models.ForeignKey(Adoption_Applicaiton, on_delete=models.CASCADE) #adopt fk
     pet = models.ForeignKey(Pet, on_delete=models.CASCADE) #pet fk
+
+# Add this to your models.py after the Adoption_Review model
+class AuditLog(models.Model):
+    log_id = models.AutoField(primary_key=True)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    action = models.CharField(max_length=255)  # e.g., "Login", "Add Pet", "Approve Application"
+    description = models.TextField()
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'audit_logs'
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.action} - {self.user.username if self.user else 'System'} - {self.created_at}"

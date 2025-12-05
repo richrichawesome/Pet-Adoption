@@ -1,7 +1,7 @@
 <div class="sidebar" id="sidebar">
     <div class="logo-section">
         <div class="logo-content">
-            <div class="logo-title">Pet Adoption Website</div>
+            <div class="logo-title">🐾 Pet Adoption</div>
             <div class="logo-subtitle">Welcome back, {{ user.username }}!</div>
         </div>
         <button class="toggle-btn" id="toggleBtn">
@@ -13,111 +13,147 @@
         {% if user.role_id == 3 %}
         <!-- admin sidebar -->
         <a href="{% url 'admin_dashboard' %}" class="nav-item {% if active_page == 'admin_dashboard' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Dashboard</span>
+            <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'view_logs' %}" class="nav-item {% if active_page == 'view_logs' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-file-alt"></i></div>
+            <span>Audit Logs</span>
         </a>
 
         <a href="{% url 'pending_applications' %}" class="nav-item {% if active_page == 'pending_applications' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Pending Applications</span>
+            <div class="nav-icon"><i class="fas fa-file-signature"></i></div>
+            <span>Pending Applications</span>
         </a>
 
         <a href="{% url 'add_pet' %}" class="nav-item {% if active_page == 'add_pet' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Add Pet</span>
+            <div class="nav-icon"><i class="fas fa-plus-square"></i></div>
+            <span>Add Pet</span>
         </a>
 
         <a href="{% url 'add_user' %}" class="nav-item {% if active_page == 'add_user' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Register Staff</span>
+            <div class="nav-icon"><i class="fas fa-user-plus"></i></div>
+            <span>Register Staff</span>
         </a>
 
         <a href="{% url 'registered_pet' %}" class="nav-item {% if active_page == 'registered_pet' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Registered Pets</span>
+            <div class="nav-icon"><i class="fas fa-list-alt"></i></div>
+            <span>Registered Pets</span>
         </a>
 
         <a href="{% url 'manage_staff' %}" class="nav-item {% if active_page == 'manage_staff' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Manage Staff</span>
+            <div class="nav-icon"><i class="fas fa-users-cog"></i></div>
+            <span>Manage Staff</span>
+        </a>
+
+        <a href="{% url 'export_reports' %}" class="nav-item {% if active_page == 'export_reports' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-download"></i></div>
+            <span>Export Reports</span>
+        </a>
+
+        <a href="{% url 'manage_profile' %}" class="nav-item {% if active_page == 'manage_profile' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-user-cog"></i></div>
+            <span>My Profile</span>
         </a>
 
         {% elif user.role_id == 1 %}
         <!-- user sidebar -->
         <a href="{% url 'adoption_page' %}" class="nav-item {% if active_page == 'adoption_page' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Adopt</span>
+            <div class="nav-icon"><i class="fas fa-search"></i></div>
+            <span>Adopt</span>
         </a>
 
         <a href="{% url 'adopted_pets' %}" class="nav-item {% if active_page == 'adopted_pets' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>My Pets</span>
+            <div class="nav-icon"><i class="fas fa-paw"></i></div>
+            <span>My Pets</span>
+        </a>
+
+        <a href="{% url 'my_applications' %}" class="nav-item {% if active_page == 'my_applications' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-file-alt"></i></div>
+            <span>My Applications</span>
         </a>
 
         {% elif user.role_id == 2 %}
         <!-- staff sidebar -->
         <a href="{% url 'staff_dashboard' %}" class="nav-item {% if active_page == 'staff_dashboard' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Dashboard</span>
+            <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'adoption_page' %}" class="nav-item {% if active_page == 'adoption_page' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-search"></i></div>
+            <span>Browse Pets</span>
+        </a>
+
+        <a href="{% url 'pending_applications' %}" class="nav-item {% if active_page == 'pending_applications' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-clipboard-check"></i></div>
+            <span>Pending Applications</span>
         </a>
 
         <a href="{% url 'add_pet' %}" class="nav-item {% if active_page == 'add_pet' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Add Pet</span>
+            <div class="nav-icon"><i class="fas fa-plus-circle"></i></div>
+            <span>Add Pet</span>
         </a>
 
         <a href="{% url 'registered_pet' %}" class="nav-item {% if active_page == 'registered_pet' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Registered Pets</span>
+            <div class="nav-icon"><i class="fas fa-list-ol"></i></div>
+            <span>Registered Pets</span>
         </a>
-
-        {% endif %} 
-    </div>
+        
+        <!-- Optional: Add if staff should manage other staff -->
         {% comment %}
-        <a href="{% url 'add_users' %}" class="nav-item {% if active_page == 'add_users' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Add User</span>
+        <a href="{% url 'manage_staff' %}" class="nav-item {% if active_page == 'manage_staff' %}active{% endif %}">
+            <div class="nav-icon"><i class="fas fa-user-friends"></i></div>
+            <span>Team Members</span>
         </a>
+        {% endcomment %}
+        {% endif %}
+    </div>
 
-        <a href="{% url 'inventory' %}" class="nav-item {% if active_page == 'inventory' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Inventory</span>
-        </a>
-
-        <a href="{% url 'requisition' %}" class="nav-item {% if active_page == 'requisition' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Requisition</span>
-        </a>
-
-        {% elif user.role_id == 4 or user.role == 'Property Custodian' %}
-        <a href="{% url 'requisition' %}" class="nav-item {% if active_page == 'requisition' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Requisition</span>
-        </a>
-
-        {% elif user.role_id == 3 or user.role == 'Purchasing Staff' %}
-        <a href="{% url 'requisition' %}" class="nav-item {% if active_page == 'requisition' %}active{% endif %}">
-        <div class="nav-icon"><i class="fas fa-th-large"></i></div>
-        <span>Requisition</span>
-        </a>
-        {% endif %} 
-    </div>{% endcomment %}
-
-     <div class="user-section">
+    <div class="user-section">
         <div class="user-info">
-            <div class="user-avatar"><i class="fas fa-user"></i></div>
+            <div class="user-avatar">
+                {% if user.role_id == 3 %}
+                    <i class="fas fa-crown"></i> <!-- Admin -->
+                {% elif user.role_id == 2 %}
+                    <i class="fas fa-user-tie"></i> <!-- Staff -->
+                {% else %}
+                    <i class="fas fa-user"></i> <!-- User -->
+                {% endif %}
+            </div>
             <div class="user-details">
                 <div class="user-name">{{ user.user_fname }} {{ user.user_lname }}</div>
-                <div class="user-role">{{ user.role }}</div>
+                <div class="user-role">
+                    {% if user.role_id == 3 %}
+                        Administrator
+                    {% elif user.role_id == 2 %}
+                        Staff Member
+                    {% else %}
+                        Adopter
+                    {% endif %}
+                </div>
+                {% if user.branch %}
                 <div class="user-branch">{{ user.branch }}</div>
+                {% endif %}
             </div>
         </div>
 
-         <button class="logout-btn">
+        <!-- Logout with form for POST request -->
+        <form method="POST" action="{% url 'logout' %}" id="logoutForm" style="display: contents;">
+            {% csrf_token %}
+            <button type="button" class="logout-btn" onclick="confirmLogout()">
                 <i class="fas fa-sign-out-alt"></i>
                 <span>Log Out</span>
-        </button>
-       
-    </div> 
-
+            </button>
+        </form>
+    </div>
 </div>
+
+<script>
+    function confirmLogout() {
+        if (confirm('Are you sure you want to logout?')) {
+            document.getElementById('logoutForm').submit();
+        }
+    }
+</script>

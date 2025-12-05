@@ -20,12 +20,19 @@ from Admin import views as admin_views
 from django.conf import settings
 from django.conf.urls.static import static
 
+def logout_view(request):
+    """Simple logout that redirects to login page"""
+    request.session.flush()
+    # Try redirecting to Admin's login (which might be at root '/')
+    return redirect('/')
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('Admin.urls')),
     path('user/', include('User.urls')),
     path('staff/', include('Staff.urls')),
+    path('logout/', logout_view, name='logout'),
     path('get-pet-details/<int:pet_id>/', admin_views.get_pet_details, name='get_pet_details'),
 ]
 

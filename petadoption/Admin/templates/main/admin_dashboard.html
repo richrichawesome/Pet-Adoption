@@ -3,7 +3,7 @@
 <style>
     .admin-dashboard {
         padding: 30px;
-        max-width: 1200px;
+        max-width: 1400px;
         margin: 0 auto;
     }
 
@@ -22,6 +22,7 @@
         letter-spacing: 2px;
     }
 
+    /* Stats Grid */
     .stats-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -31,11 +32,12 @@
 
     .stat-card {
         background: white;
-        border: 2px solid #333;
-        padding: 30px;
+        border: 3px solid #333;
+        padding: 25px;
         text-align: center;
         transition: all 0.3s ease;
         cursor: pointer;
+        border-radius: 10px;
     }
 
     .stat-card:hover {
@@ -44,7 +46,7 @@
     }
 
     .stat-card h3 {
-        font-size: 18px;
+        font-size: 16px;
         color: #666;
         margin-bottom: 15px;
         text-transform: uppercase;
@@ -56,7 +58,8 @@
         font-size: 48px;
         font-weight: bold;
         color: #333;
-        margin: 20px 0;
+        margin: 15px 0;
+        line-height: 1;
     }
 
     .stat-icon {
@@ -65,42 +68,93 @@
         color: #333;
     }
 
-    .available-pets {
-        border-top: 4px solid #4CAF50;
+    /* Chart Container */
+    .chart-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
     }
 
-    .adopted-pets {
-        border-top: 4px solid #2196F3;
-    }
-
-    .pending-applications {
-        border-top: 4px solid #FF9800;
-    }
-
-    .active-staff {
-        border-top: 4px solid #9C27B0;
-    }
-
-    .recent-activity {
+    .chart-card {
         background: white;
-        border: 2px solid #333;
-        padding: 30px;
-        margin-top: 30px;
+        border: 3px solid #333;
+        padding: 25px;
+        border-radius: 10px;
     }
 
-    .recent-activity h3 {
-        font-size: 22px;
+    .chart-card h3 {
+        font-size: 20px;
         color: #333;
         margin-bottom: 20px;
-        padding-bottom: 10px;
+        text-align: center;
+        font-weight: bold;
         border-bottom: 2px solid #eee;
-        text-transform: uppercase;
-        letter-spacing: 1px;
+        padding-bottom: 15px;
     }
 
+    .chart-placeholder {
+        height: 300px;
+        background: #f9f9f9;
+        border: 2px dashed #ddd;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #666;
+    }
+
+    /* Recent Activity */
+    .recent-activity-section {
+        background: white;
+        border: 3px solid #333;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 40px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #eee;
+    }
+
+    .section-header h3 {
+        font-size: 22px;
+        color: #333;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .view-all-btn {
+        background: #333;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 14px;
+    }
+
+    .view-all-btn:hover {
+        background: #555;
+    }
+
+    /* Activity List */
     .activity-list {
         list-style: none;
         padding: 0;
+        max-height: 400px;
+        overflow-y: auto;
     }
 
     .activity-item {
@@ -108,6 +162,7 @@
         border-bottom: 1px solid #eee;
         display: flex;
         align-items: center;
+        gap: 15px;
         transition: background 0.3s;
     }
 
@@ -124,8 +179,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-right: 15px;
         font-size: 18px;
+        flex-shrink: 0;
     }
 
     .activity-content {
@@ -137,11 +192,24 @@
         font-weight: 600;
     }
 
-    .activity-time {
+    .activity-description {
         color: #666;
+        margin-top: 5px;
         font-size: 14px;
     }
 
+    .activity-time {
+        color: #888;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .activity-user {
+        color: #2196F3;
+        font-weight: bold;
+    }
+
+    /* Dashboard Links */
     .dashboard-links {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -160,6 +228,11 @@
         font-weight: bold;
         text-transform: uppercase;
         letter-spacing: 1px;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
     }
 
     .dashboard-link:hover {
@@ -168,73 +241,229 @@
         text-decoration: none;
     }
 
+    .dashboard-link i {
+        font-size: 24px;
+    }
+
     .no-data {
         text-align: center;
         color: #666;
         font-style: italic;
-        padding: 20px;
+        padding: 40px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .chart-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .section-header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .dashboard-links {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
-    <div class="admin-dashboard">
+
+<div class="admin-dashboard">
+    <!-- Page Header -->
     <div class="dashboard-header">
         <h2>Admin Dashboard</h2>
-        <p>Welcome back, {{ user.username }}!</p>
+        <p>Welcome back, {{ user.user_fname }}! Here's what's happening in your shelter.</p>
     </div>
 
+    <!-- Statistics Grid -->
     <div class="stats-grid">
-        <div class="stat-card available-pets">
+        <div class="stat-card">
             <div class="stat-icon">🐾</div>
             <h3>Available Pets</h3>
             <div class="stat-number">{{ available_pets_count }}</div>
             <p>Ready for adoption</p>
         </div>
 
-        <div class="stat-card adopted-pets">
+        <div class="stat-card">
             <div class="stat-icon">🏠</div>
             <h3>Adopted Pets</h3>
             <div class="stat-number">{{ adopted_pets_count }}</div>
-            <p>Found their forever homes</p>
+            <p>Found forever homes</p>
         </div>
 
-        <div class="stat-card pending-applications">
+        <div class="stat-card">
             <div class="stat-icon">📋</div>
             <h3>Pending Applications</h3>
             <div class="stat-number">{{ pending_applications_count }}</div>
             <p>Awaiting review</p>
         </div>
 
-        <div class="stat-card active-staff">
+        <div class="stat-card">
             <div class="stat-icon">👥</div>
             <h3>Active Staff</h3>
             <div class="stat-number">{{ staff_count }}</div>
             <p>Team members</p>
         </div>
 
-        <div class="recent-activity">
-        <h3>Recent Activity</h3>
-        {% if recent_pets %}
-            <ul class="activity-list">
-                {% for pet in recent_pets %}
-                <li class="activity-item">
-                    <div class="activity-icon">🐕</div>
-                    <div class="activity-content">
-                        <strong>{{ pet.pet_name }}</strong> - {{ pet.pet_species }} ({{ pet.pet_breed }}) 
-                        was registered by {{ pet.user.user_fname }}
-                        <div class="activity-time">{{ pet.registered_at|date:"M d, Y H:i" }}</div>
-                    </div>
-                </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <div class="no-data">No recent activity to display</div>
-        {% endif %}
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <h3>Total Pets</h3>
+            <div class="stat-number">{{ total_pets_count }}</div>
+            <p>In system</p>
         </div>
 
-        <div class="dashboard-links">
-            <a href="{% url 'add_pet' %}" class="dashboard-link">➕ Register New Pet</a>
-            <a href="{% url 'add_user' %}" class="dashboard-link">👥 Add Staff Member</a>
-            <a href="#" class="dashboard-link">📊 View Logs</a>
-            <a href="#" class="dashboard-link">⚙️ Manage Profile</a>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <h3>Approved This Month</h3>
+            <div class="stat-number">{{ monthly_approved }}</div>
+            <p>Adoptions approved</p>
         </div>
     </div>
+
+    <!-- Charts Section -->
+    <div class="chart-container">
+        <div class="chart-card">
+            <h3><i class="fas fa-chart-line"></i> Monthly Adoption Statistics</h3>
+            <div class="chart-placeholder">
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">📈</div>
+                    <h4>Adoption Trends (Last 6 Months)</h4>
+                    <div style="margin-top: 20px;">
+                        {% for month in adoption_trends %}
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 5px 10px; background: #f5f5f5; border-radius: 5px;">
+                            <span>{{ month.month }}</span>
+                            <span style="font-weight: bold;">{{ month.count }} adoptions</span>
+                        </div>
+                        {% empty %}
+                        <p>No adoption data available</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3><i class="fas fa-chart-pie"></i> Pets by Species</h3>
+            <div class="chart-placeholder">
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">🐕🐈</div>
+                    <h4>Species Distribution</h4>
+                    <div style="margin-top: 20px; max-height: 200px; overflow-y: auto; padding-right: 10px;">
+                        {% for species in species_distribution %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 8px; background: #f5f5f5; border-radius: 5px;">
+                            <span style="font-weight: bold;">{{ species.pet_species|title }}</span>
+                            <span style="font-weight: bold; color: #333;">{{ species.count }}</span>
+                        </div>
+                        {% empty %}
+                        <p>No species data available</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Audit Logs -->
+    <div class="recent-activity-section">
+        <div class="section-header">
+            <h3><i class="fas fa-history"></i> Recent System Activity</h3>
+            <a href="{% url 'view_logs' %}" class="view-all-btn">
+                <i class="fas fa-external-link-alt"></i> View Full Logs
+            </a>
+        </div>
+        
+        {% if recent_logs %}
+        <ul class="activity-list">
+            {% for log in recent_logs %}
+            <li class="activity-item">
+                <div class="activity-icon">
+                    {% if log.action == "Login" %}
+                        <i class="fas fa-sign-in-alt"></i>
+                    {% elif log.action == "Logout" %}
+                        <i class="fas fa-sign-out-alt"></i>
+                    {% elif "Pet" in log.action %}
+                        <i class="fas fa-paw"></i>
+                    {% elif "Application" in log.action %}
+                        <i class="fas fa-file-alt"></i>
+                    {% elif "Staff" in log.action %}
+                        <i class="fas fa-user-tie"></i>
+                    {% else %}
+                        <i class="fas fa-history"></i>
+                    {% endif %}
+                </div>
+                <div class="activity-content">
+                    <div>
+                        <span class="activity-user">{{ log.user.username|default:"System" }}</span> 
+                        <strong>{{ log.action }}</strong>
+                    </div>
+                    <div class="activity-description">{{ log.description }}</div>
+                    <div class="activity-time">{{ log.created_at|date:"M d, Y H:i:s" }}</div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="no-data">
+            <p>No recent activity logs available</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Links -->
+    <div class="dashboard-links">
+        <a href="{% url 'add_pet' %}" class="dashboard-link">
+            <i class="fas fa-plus-circle"></i>
+            <span>Register New Pet</span>
+        </a>
+        <a href="{% url 'add_user' %}" class="dashboard-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Staff Member</span>
+        </a>
+        <a href="{% url 'view_logs' %}" class="dashboard-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Audit Trail</span>
+        </a>
+        <a href="{% url 'manage_profile' %}" class="dashboard-link">
+            <i class="fas fa-user-cog"></i>
+            <span>Manage Profile</span>
+        </a>
+        <a href="{% url 'manage_staff' %}" class="dashboard-link">
+            <i class="fas fa-users-cog"></i>
+            <span>Manage Staff</span>
+        </a>
+        <a href="{% url 'export_reports' %}" class="dashboard-link">
+            <i class="fas fa-download"></i>
+            <span>Export Reports</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    // Simple animation for stat cards
+    document.addEventListener('DOMContentLoaded', function() {
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+</script>
 {% endblock %}

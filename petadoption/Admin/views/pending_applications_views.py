@@ -87,6 +87,7 @@ def get_application_details(request, application_id):
         user = User.objects.get(pk=user_id)
         application = Adoption_Applicaiton.objects.get(adopt_id=application_id)
         
+        # Check if user is admin/staff or the application owner
         is_admin = (user.username == 'admin' or 
                    (hasattr(user, 'role') and user.role and 
                     user.role.role_name.lower() in ['admin', 'staff']))
@@ -180,8 +181,11 @@ def approve_application(request, application_id):
         )
         
         # Parse review content from request
-        data = json.loads(request.body)
-        review_content = data.get('review_content', 'Application approved.')
+        try:
+            data = json.loads(request.body)
+            review_content = data.get('review_content', 'Application approved.')
+        except:
+            review_content = 'Application approved.'
         
         # Update application status
         application.adopt_status = 'approved'
@@ -193,13 +197,17 @@ def approve_application(request, application_id):
         pet.save()
         
         # Create adoption review record
-        Adoption_Review.objects.create(
-            review_content=review_content,
-            review_result='approved',
-            adoption=application,
-            pet=pet,
-            reviewed_at=timezone.now()
-        )
+        try:
+            Adoption_Review.objects.create(
+                review_content=review_content,
+                review_result='approved',
+                adoption=application,
+                pet=pet,
+                reviewed_at=timezone.now()
+            )
+        except Exception as e:
+            print(f"Error creating review record: {e}")
+            # Continue even if review creation fails
         
         return JsonResponse({
             'success': True, 
@@ -209,6 +217,7 @@ def approve_application(request, application_id):
     except Adoption_Applicaiton.DoesNotExist:
         return JsonResponse({'success': False, 'message': 'Application not found'}, status=404)
     except Exception as e:
+        print(f"Error approving application: {e}")
         return JsonResponse({'success': False, 'message': str(e)}, status=500)
 
 
@@ -240,21 +249,28 @@ def reject_application(request, application_id):
         )
         
         # Parse review content from request
-        data = json.loads(request.body)
-        review_content = data.get('review_content', 'Application rejected.')
+        try:
+            data = json.loads(request.body)
+            review_content = data.get('review_content', 'Application rejected.')
+        except:
+            review_content = 'Application rejected.'
         
         # Update application status
         application.adopt_status = 'rejected'
         application.save()
         
         # Create adoption review record
-        Adoption_Review.objects.create(
-            review_content=review_content,
-            review_result='rejected',
-            adoption=application,
-            pet=application.pet,
-            reviewed_at=timezone.now()
-        )
+        try:
+            Adoption_Review.objects.create(
+                review_content=review_content,
+                review_result='rejected',
+                adoption=application,
+                pet=application.pet,
+                reviewed_at=timezone.now()
+            )
+        except Exception as e:
+            print(f"Error creating review record: {e}")
+            # Continue even if review creation fails
         
         return JsonResponse({
             'success': True, 
@@ -264,4 +280,5 @@ def reject_application(request, application_id):
     except Adoption_Applicaiton.DoesNotExist:
         return JsonResponse({'success': False, 'message': 'Application not found'}, status=404)
     except Exception as e:
+        print(f"Error rejecting application: {e}")
         return JsonResponse({'success': False, 'message': str(e)}, status=500)

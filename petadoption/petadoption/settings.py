@@ -80,7 +80,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'petadoption',         # Database name
         'USER': 'postgres',        # PostgreSQL username
-        'PASSWORD': '220067981',      # PostgreSQL password
+        'PASSWORD': 'Rendell@postgres',      # PostgreSQL password
         'HOST': 'localhost',           # Use '127.0.0.1' if needed
         'PORT': '5432',                # Default PostgreSQL port
     }
