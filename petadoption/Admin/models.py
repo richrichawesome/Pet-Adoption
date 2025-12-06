@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.hashers import check_password
-from django.utils.timezone import now  # ADD THIS IMPORT
+from django.utils.timezone import now  # Make sure this is imported
 
 class Role(models.Model):
     role_id = models.AutoField(primary_key=True)
@@ -50,8 +50,8 @@ class Pet(models.Model):
     pet_med_history = models.ImageField(upload_to='pet_med_history/', null=True, blank=True)
     pet_image = models.ImageField(upload_to='pet_image/', null=True, blank=True)
     pet_status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='available')
-    registered_at = models.DateTimeField(auto_now_add=True)
-    user = models.ForeignKey(User, on_delete=models.CASCADE) #user fk
+    registered_at = models.DateTimeField(auto_now_add=True)  # auto_now_add uses timezone-aware datetime automatically
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
     traits = models.ManyToManyField(Trait, blank=True)
 
     def __str__(self):
@@ -68,18 +68,18 @@ class Adoption_Applicaiton(models.Model):
         ('approved', 'Approved'),
         ('rejected', 'Rejected'),
     ])
-    submitted_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)  # ADD THIS LINE
+    submitted_at = models.DateTimeField(auto_now_add=True)  # This automatically uses timezone-aware datetime
+    updated_at = models.DateTimeField(auto_now=True)  # This too
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     pet = models.ForeignKey(Pet, on_delete=models.CASCADE)
     
     def save(self, *args, **kwargs):
-        # Update the updated_at timestamp when status changes
+        # Update the save method
         if self.pk:
             orig = Adoption_Applicaiton.objects.get(pk=self.pk)
             if orig.adopt_status != self.adopt_status:
-                from django.utils.timezone import now  # MOVE IMPORT HERE or use the imported 'now'
-                self.updated_at = now()  # CHANGE THIS LINE
+                # Use Django's timezone-aware now()
+                self.updated_at = now()  # Use the imported now()
         super().save(*args, **kwargs)
 
 class Adoption_Review(models.Model):

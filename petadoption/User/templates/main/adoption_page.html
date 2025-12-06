@@ -644,41 +644,350 @@
             padding: 20px 15px;
         }
     }
+
+    .pet-card {
+        background: white;
+        border: 2px solid #333;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+        position: relative;
+    }
+
+    /* NEW: Pet Match Percentage Styles */
+.pet-match-container {
+    margin-top: 10px;
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.match-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.match-percentage {
+    font-size: 22px;
+    font-weight: bold;
+    color: #2e7d32;
+}
+
+.match-level {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.perfect-match { background-color: #4CAF50; color: white; }
+.great-match { background-color: #8BC34A; color: white; }
+.good-match { background-color: #FFC107; color: #333; }
+.fair-match { background-color: #FF9800; color: white; }
+.some-match { background-color: #FF5722; color: white; }
+.low-match { background-color: #f44336; color: white; }
+
+.match-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+}
+
+.match-count {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.match-bar-container {
+    height: 8px;
+    background-color: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.match-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    /* Gradient that becomes solid green at 100% */
+    background: linear-gradient(90deg, 
+        #4CAF50 0%, 
+        #8BC34A 20%, 
+        #FFC107 40%, 
+        #FF9800 60%, 
+        #FF5722 80%, 
+        #f44336 100%
+    );
+    background-size: 100% 100%;
+    /* Move the gradient based on percentage */
+    background-position: calc(100% - var(--percentage, 0%)) 0;
+}
+
+/* Alternative approach - solid colors based on match level */
+.match-bar.perfect-match-bar { 
+    background: #4CAF50; /* Solid green for perfect match */
+}
+.match-bar.great-match-bar { 
+    background: #8BC34A; /* Light green for great match */
+}
+.match-bar.good-match-bar { 
+    background: #FFC107; /* Yellow for good match */
+}
+.match-bar.fair-match-bar { 
+    background: #FF9800; /* Orange for fair match */
+}
+.match-bar.some-match-bar { 
+    background: #FF5722; /* Red-orange for some match */
+}
+.match-bar.low-match-bar { 
+    background: #f44336; /* Red for low match */
+}
+
+/* For dynamic coloring based on exact percentage */
+.match-bar[style*="width"] {
+    /* This will override the class colors with gradient based on exact width */
+    background: linear-gradient(90deg, 
+        #f44336 0%, 
+        #FF5722 20%, 
+        #FF9800 40%, 
+        #FFC107 60%, 
+        #8BC34A 80%, 
+        #4CAF50 100%
+    );
+    /* Move the gradient to show appropriate color for percentage */
+    background-size: 100% 100%;
+    background-position: calc(100% - var(--percentage, 0%)) 0;
+}
+
+/* For the modal match display */
+.modal-match-display .match-bar-container .match-bar {
+    background: linear-gradient(90deg, 
+        #f44336 0%, 
+        #FF5722 20%, 
+        #FF9800 40%, 
+        #FFC107 60%, 
+        #8BC34A 80%, 
+        #4CAF50 100%
+    );
+    background-size: 100% 100%;
+}
+
+    /* Update existing match-badge styles */
+    .match-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background-color: #4CAF50;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        z-index: 2;
+    }
+
+    /* Filter Section Updates */
+    .filter-description {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .filter-match-info {
+        font-size: 14px;
+        color: #333;
+        font-weight: 500;
+    }
+
+    .filter-match-info strong {
+        color: #2e7d32;
+        font-size: 16px;
+    }
+
+    /* Pet detail adjustments */
+    .pet-details {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    /* Modal Match Display */
+    .modal-match-display {
+        margin: 20px 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 10px;
+        border: 2px solid #333;
+        text-align: center;
+    }
+
+    .modal-match-header {
+        font-size: 16px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .modal-match-percentage {
+        font-size: 48px;
+        font-weight: bold;
+        color: #2e7d32;
+        margin-bottom: 10px;
+    }
+
+    .modal-match-level {
+        font-size: 18px;
+        padding: 8px 20px;
+        border-radius: 25px;
+        display: inline-block;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+
+    .modal-match-details {
+        font-size: 14px;
+        color: #666;
+    }
+
+    /* Results count update */
+    .results-count {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .match-summary {
+        color: #2e7d32;
+        font-size: 14px;
+        background-color: #e8f5e9;
+        padding: 5px 10px;
+        border-radius: 15px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .match-percentage {
+            font-size: 18px;
+        }
+        
+        .match-level {
+            font-size: 10px;
+            padding: 2px 8px;
+        }
+        
+        .modal-match-percentage {
+            font-size: 36px;
+        }
+        
+        .modal-match-level {
+            font-size: 16px;
+        }
+        
+        .filter-description {
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .pet-match-container {
+            padding: 8px;
+        }
+        
+        .match-percentage {
+            font-size: 16px;
+        }
+        
+        .match-title {
+            font-size: 12px;
+        }
+    }
 </style>
 
 <div class="adoption-container">
     <div class="page-header">
-        <h2>Adopt a Pet</h2>
-        <p>Find your perfect companion from our loving pets</p>
+        <h2>Find Your Perfect Pet Match</h2>
+        <p>Discover pets that match your preferences. Select traits to see compatibility percentages!</p>
     </div>
 
-     <!-- Filter Section -->
+    <!-- Filter Section -->
     <div class="filter-section">
         <div class="filter-header" onclick="toggleFilter()">
-            <h3><i>🔍</i> Find Your Perfect Match</h3>
+            <h3><i>🔍</i> Set Your Pet Preferences</h3>
             <button class="toggle-filter-btn" id="toggleFilterBtn">▼</button>
         </div>
+        
         {% if selected_traits %}
-            <div class="selected-filters">
-                {% for trait_id in selected_traits %}
-                    {% for trait in all_traits %}
-                        {% if trait.trait_id == trait_id %}
-                        <div class="selected-filter-item">
-                            <span>{{ trait.trait_emoji }} {{ trait.trait_name }}</span>
-                            <button class="remove-filter" onclick="removeTrait({{ trait.trait_id }})">×</button>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
+        <div class="selected-filters">
+            {% for trait_id in selected_traits %}
+                {% for trait in all_traits %}
+                    {% if trait.trait_id == trait_id %}
+                    <div class="selected-filter-item">
+                        <span>{{ trait.trait_emoji }} {{ trait.trait_name }}</span>
+                        <button class="remove-filter" onclick="removeTrait({{ trait.trait_id }})">×</button>
+                    </div>
+                    {% endif %}
                 {% endfor %}
-                <button class="clear-filter-btn" onclick="clearAllFilters()" style="margin-left: auto; padding: 8px 15px; font-size: 14px;">
-                    Clear All
-                </button>
-            </div>
+            {% endfor %}
+            <button class="clear-filter-btn" onclick="clearAllFilters()" style="margin-left: auto; padding: 8px 15px; font-size: 14px;">
+                Clear All
+            </button>
+        </div>
+        
+        <div class="results-count">
+            <span>Found {{ pets.paginator.count }} pet{{ pets.paginator.count|pluralize }} matching your preferences</span>
+            {% if selected_traits %}
+            <span class="match-summary">{{ selected_traits|length }} trait{{ selected_traits|length|pluralize }} selected</span>
             {% endif %}
+        </div>
+        {% endif %}
 
-            <div class="filter-container" id="filterContainer">
+        <div class="filter-container" id="filterContainer">
             <div class="filter-description">
-                <p>Select the traits you're looking for in a pet. We'll show you pets that match your preferences!</p>
+                <p>Select the traits you're looking for in a pet. We'll calculate a compatibility percentage for each pet!</p>
+                {% if selected_traits %}
+                <div class="filter-match-info">
+                    <strong>Pet Match</strong> shows compatibility based on your selected traits
+                </div>
+                {% endif %}
             </div>
             
             <form id="traitFilterForm" method="GET" action="{% url 'adoption_page' %}">
@@ -710,17 +1019,11 @@
                         Clear All
                     </button>
                     <button type="submit" class="apply-filter-btn">
-                        Apply Filters
+                        Find Matches
                     </button>
                 </div>
             </form>
         </div>
-
-        {% if selected_traits %}
-        <div class="results-count">
-            Showing pets that match {% if selected_traits|length == 1 %}1 trait{% else %}{{ selected_traits|length }} traits{% endif %}
-        </div>
-        {% endif %}
     </div>
     
     <div class="pets-grid" id="petsGrid">
@@ -729,7 +1032,7 @@
             {% if pet.match_score and selected_traits %}
             <div class="match-badge">
                 <span>✓</span>
-                <span>Matches: {{ pet.match_score }}/{{ selected_traits|length }}</span>
+                <span>{{ pet.match_score }}/{{ pet.match_details.total_selected }}</span>
             </div>
             {% endif %}
             
@@ -764,6 +1067,31 @@
                     </div>
                 </div>
                 
+                <!-- NEW: Pet Match Percentage Display -->
+                {% if pet.match_percentage and selected_traits %}
+                <div class="pet-match-container">
+                    <div class="match-header">
+                        <div class="match-title">Pet Match</div>
+                        <div class="match-percentage">{{ pet.match_percentage }}%</div>
+                    </div>
+                    
+                    <div class="match-bar-container">
+            <div class="match-bar {{ pet.match_details.match_level|lower|cut:' '|add:'-bar' }}" 
+                style="width: {{ pet.match_percentage }}%; --percentage: {{ pet.match_percentage }}%"></div>
+                    </div>
+                    
+                    <div class="match-details">
+                        <div class="match-level {{ pet.match_details.match_level|lower|cut:' '|add:'-match' }}">
+                            {{ pet.match_details.match_level }}
+                        </div>
+                        <div class="match-count">
+                            <span>📊</span>
+                            <span>{{ pet.match_score }}/{{ pet.match_details.total_selected }} traits</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
                 <button class="adopt-btn" onclick="openPetModal({{ pet.pet_id }})" 
                         {% if pet.pet_status != 'available' %}disabled{% endif %}>
                     {% if pet.pet_status == 'available' %}Adopt Me{% else %}Adopted{% endif %}
@@ -784,7 +1112,6 @@
         </div>
         {% endfor %}
     </div>
-
 
     {% if pets.has_other_pages %}
     <div class="pagination" style="text-align: center;">
@@ -852,12 +1179,13 @@
     const csrftoken = getCookie('csrftoken');
     let currentPetId = null;
     let currentPetName = null;
-    let isFormView = false; // Track if we're showing the form
+    let isFormView = false;
+    let selectedTraits = JSON.parse('{{ selected_traits|safe }}' || '[]');
 
-    // pet modal
+    // pet modal - Updated to show match percentage
     async function openPetModal(petId) {
         currentPetId = petId;
-        isFormView = false; // Reset to pet details view
+        isFormView = false;
         
         try {
             document.getElementById('petOverlay').style.display = 'block';
@@ -866,7 +1194,7 @@
             const modalActions = document.getElementById('modalActions');
             modalActions.innerHTML = `
                 <button type="button" class="cancel-btn" onclick="closePetModal()">Cancel</button>
-                <button type="button" class="confirm-adopt-btn" onclick="adoptPet()" id="confirmAdoptBtn">Confirm Adoption</button>
+                <button type="button" class="confirm-adopt-btn" onclick="adoptPet()" id="confirmAdoptBtn">Apply for Adoption</button>
             `;
             
             // render loading state
@@ -896,7 +1224,9 @@
             document.getElementById('modalPetName').textContent = pet.pet_name;
             
             let traitsHtml = '';
+            let petTraitIds = [];
             if (pet.pet_traits && pet.pet_traits.length > 0) {
+                petTraitIds = pet.pet_traits.map(t => t.trait_id);
                 traitsHtml = '<div class="traits-container">';
                 pet.pet_traits.forEach(trait => {
                     const emoji = trait.trait_emoji || '🏷️';
@@ -907,8 +1237,35 @@
                 traitsHtml = '<div class="detail-value">No traits specified</div>';
             }
             
-            // Create modal content
+            // Calculate match percentage if traits are selected
+            let matchHtml = '';
+            if (selectedTraits.length > 0 && petTraitIds.length > 0) {
+                const matchingTraits = selectedTraits.filter(traitId => 
+                    petTraitIds.includes(traitId)
+                ).length;
+                
+                if (matchingTraits > 0) {
+                    const matchPercentage = Math.round((matchingTraits / selectedTraits.length) * 100);
+                    const matchLevel = getMatchLevelText(matchPercentage);
+                    
+                    matchHtml = `
+                        <div class="modal-match-display">
+                            <div class="modal-match-header">Compatibility with Your Preferences</div>
+                            <div class="modal-match-percentage">${matchPercentage}%</div>
+                            <div class="modal-match-level ${matchLevel.toLowerCase().replace(/ /g, '-')}-match">
+                                ${matchLevel}
+                            </div>
+                            <div class="modal-match-details">
+                                ${matchingTraits} out of ${selectedTraits.length} selected traits match
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // Create modal content with match display
             const modalContent = `
+                ${matchHtml}
                 <div>
                     <img src="${pet.pet_image_url || '/static/default-pet.jpg'}" 
                          alt="${pet.pet_name}" 
@@ -969,10 +1326,8 @@
             if (adoptBtn) {
                 if (pet.pet_status !== 'available') {
                     adoptBtn.style.display = 'none';
-                    adoptBtn.textContent = 'Not Available';
                 } else {
                     adoptBtn.style.display = 'block';
-                    adoptBtn.textContent = 'Apply for Adoption';
                 }
             }
             
@@ -986,6 +1341,16 @@
         }
     }
 
+    function getMatchLevelText(percentage) {
+    if (percentage === 100) return "Perfect Match"; // Explicit check for 100%
+    else if (percentage >= 90) return "Perfect Match";
+    else if (percentage >= 75) return "Great Match";
+    else if (percentage >= 60) return "Good Match";
+    else if (percentage >= 40) return "Fair Match";
+    else if (percentage >= 20) return "Some Match";
+    else return "Low Match";
+}
+
     // Close pet modal
     function closePetModal() {
         document.getElementById('petOverlay').style.display = 'none';
@@ -998,7 +1363,7 @@
     function showAdoptionForm() {
         if (!currentPetId) return;
         
-        isFormView = true; // Set to form view
+        isFormView = true;
         
         const modalContent = document.getElementById('petModalContent');
         if (!modalContent) return;
@@ -1072,7 +1437,7 @@
             </div>
         `;
         
-        // update modal functiuons
+        // update modal functions
         const modalActions = document.getElementById('modalActions');
         if (modalActions) {
             modalActions.innerHTML = `
@@ -1170,23 +1535,19 @@
     }
 
     function removeTrait(traitId) {
-        // remove the trait from selected traits
         const url = new URL(window.location.href);
         const traitParams = url.searchParams.getAll('traits');
         const newTraits = traitParams.filter(id => id !== traitId.toString());
         
-        // update url
         url.searchParams.delete('traits');
         newTraits.forEach(trait => {
             url.searchParams.append('traits', trait);
         });
         
-        // render page when filter changes
         window.location.href = url.toString();
     }
 
     function clearAllFilters() {
-        // clear filter when render
         const url = new URL(window.location.href);
         url.searchParams.delete('traits');
         url.searchParams.delete('page');

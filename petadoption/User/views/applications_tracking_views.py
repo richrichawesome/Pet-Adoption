@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from Admin.models import User, Adoption_Applicaiton
 from django.views.decorators.csrf import csrf_exempt
 import json
+from Admin.utils import log_audit
 
 def my_applications(request):
     """View for users to track their adoption applications"""
@@ -65,6 +66,12 @@ def withdraw_application(request, application_id):
         # Update status to withdrawn
         application.adopt_status = 'withdrawn'
         application.save()
+        log_audit(
+            user,
+            "Withdraw Application",
+            f"Withdrew adoption application #{application.adopt_id} for pet {application.pet.pet_name}",
+            request
+        )
         
         return JsonResponse({
             'success': True, 

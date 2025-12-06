@@ -1,7 +1,20 @@
 # Admin/urls.py
 from django.urls import path
-from . import views  # This imports from __init__.py
+from . import views
 from .views import pending_applications, get_application_details, cancel_application, approve_application, reject_application
+
+# Import from audit_profile_views instead
+from .views.audit_profile_views import (
+    export_pet_pdf, 
+    export_adoption_pdf, 
+    export_audit_pdf,
+    export_logs,
+    view_logs,
+    manage_profile,
+    update_profile,
+    export_reports,
+    export_adoption_report
+)
 
 try:
     from User.views.logout_view import logout_user
@@ -31,13 +44,17 @@ urlpatterns = [
     path('approve-application/<int:application_id>/', views.approve_application, name='approve_application'),
     path('reject-application/<int:application_id>/', views.reject_application, name='reject_application'),
     
-    # NEW URLs for audit logs and profile management
-    path('view-logs/', views.view_logs, name='view_logs'),
-    path('export-logs/', views.export_logs, name='export_logs'),
-    path('manage-profile/', views.manage_profile, name='manage_profile'),
-    path('update-profile/', views.update_profile, name='update_profile'),
-    path('export-reports/', views.export_reports, name='export_reports'),
-    path('export-adoption-report/', views.export_adoption_report, name='export_adoption_report'),
+    # Audit logs and profile management URLs - now imported correctly
+    path('view-logs/', view_logs, name='view_logs'),
+    path('export-logs/', export_logs, name='export_logs'),
+    path('manage-profile/', manage_profile, name='manage_profile'),
+    path('update-profile/', update_profile, name='update_profile'),
+    path('export-reports/', export_reports, name='export_reports'),
+    path('export-adoption-report/', export_adoption_report, name='export_adoption_report'),
     
+    # New PDF export URLs - now imported correctly
+    path('export-pet-pdf/', export_pet_pdf, name='export_pet_pdf'),
+    path('export-adoption-pdf/', export_adoption_pdf, name='export_adoption_pdf'),
+    path('export-audit-pdf/', export_audit_pdf, name='export_audit_pdf'),
     path('logout/', logout_user, name='admin_logout'),
 ]

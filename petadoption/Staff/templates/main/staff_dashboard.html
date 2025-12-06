@@ -484,19 +484,16 @@
                 Use this dashboard to manage adoption applications, register new pets, and monitor shelter activity.
             </p>
             <div class="quick-actions">
-                <a href="{% url 'add_pet' %}" class="quick-action-btn">
-                    <i class="fas fa-plus"></i> Add New Pet
-                </a>
-                <a href="{% url 'pending_applications' %}" class="quick-action-btn">
-                    <i class="fas fa-clipboard-list"></i> Review Applications
-                </a>
-                <a href="{% url 'registered_pet' %}" class="quick-action-btn">
-                    <i class="fas fa-paw"></i> View All Pets
-                </a>
-                <a href="{% url 'adoption_page' %}" class="quick-action-btn">
-                    <i class="fas fa-search"></i> Browse Pets
-                </a>
-            </div>
+            <a href="{% url 'add_pet' %}" class="quick-action-btn">
+                <i class="fas fa-plus"></i> Add New Pet
+            </a>
+            <a href="{% url 'pending_applications' %}" class="quick-action-btn">
+                <i class="fas fa-clipboard-list"></i> Review Applications
+            </a>
+            <a href="{% url 'registered_pet' %}" class="quick-action-btn">
+                <i class="fas fa-paw"></i> View All Pets>
+            </a>
+        </div>
         </div>
     </div>
 
@@ -688,7 +685,7 @@
         <div class="empty-state">
             <i>📋</i>
             <p>No pending applications at the moment.</p>
-            <a href="{% url 'adoption_page' %}" class="action-btn">Browse Pets</a>
+            <a href="{% url 'registered_pet' %}" class="action-btn">View All Pets</a>
         </div>
         {% endif %}
     </div>

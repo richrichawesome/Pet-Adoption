@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 import json
+from Admin.utils import log_audit
 
 def pending_applications(request):
     user_id = request.session.get('user_id')
@@ -141,6 +142,13 @@ def cancel_application(request, application_id):
         )
         
         application.delete()
+
+        log_audit(
+            user,
+            "Cancel Application",
+            f"Cancelled adoption application #{application.adopt_id} for pet {pet.pet_name}",
+            request
+        )
         
         return JsonResponse({
             'success': True, 
@@ -208,6 +216,13 @@ def approve_application(request, application_id):
         except Exception as e:
             print(f"Error creating review record: {e}")
             # Continue even if review creation fails
+
+        log_audit(
+            user,
+            "Approve Application",
+            f"Approved adoption application #{application.adopt_id} for pet {pet.pet_name}",
+            request
+        )
         
         return JsonResponse({
             'success': True, 
@@ -271,6 +286,14 @@ def reject_application(request, application_id):
         except Exception as e:
             print(f"Error creating review record: {e}")
             # Continue even if review creation fails
+
+                # Log this action
+        log_audit(
+            user,
+            "Reject Application",
+            f"Rejected adoption application #{application.adopt_id} for pet {application.pet.pet_name}",
+            request
+        )
         
         return JsonResponse({
             'success': True, 

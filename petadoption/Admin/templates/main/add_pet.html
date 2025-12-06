@@ -1,10 +1,13 @@
 {% extends "main/base.html" %}
 {% block page_content %}
 <style>
+    /* Existing styles - keep them as is */
     .register-pet-container {
         max-width: 800px;
         margin: 50px auto;
         padding: 20px;
+        position: relative;
+        z-index: 1;
     }
 
     .register-pet-form {
@@ -12,6 +15,7 @@
         padding: 40px;
         border: 2px solid black;
         border-radius: 0;
+        transition: filter 0.3s ease;
     }
 
     .register-pet-header {
@@ -129,7 +133,6 @@
         color: black;
     }
 
-    /* File input styling */
     input[type="file"] {
         cursor: pointer;
     }
@@ -147,7 +150,6 @@
         background: #333;
     }
 
-    /* Traits info text */
     .traits-info {
         color: #666;
         font-size: 12px;
@@ -155,8 +157,225 @@
         display: block;
     }
 
-    /* Responsive Design */
+    /* NEW: Modal Message Styles - Matching Your Base Design */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(26, 35, 50, 0.85); /* Match sidebar color */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal-container {
+        background: white;
+        width: 90%;
+        max-width: 500px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+        transform: translateY(-20px);
+        opacity: 0;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 2px solid #1a2332; /* Match sidebar border */
+    }
+
+    .modal-overlay.active .modal-container {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .modal-header {
+        padding: 20px 30px;
+        background-color: #1a2332; /* Match sidebar color */
+        color: white;
+        text-align: center;
+        position: relative;
+    }
+
+    .modal-icon {
+        font-size: 42px;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .modal-content {
+        padding: 30px;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .modal-body {
+        font-size: 15px;
+        line-height: 1.6;
+        color: #495057;
+    }
+
+    /* Success Modal */
+    .modal-success .modal-header {
+        background-color: #2e7d32; /* Green */
+        border-bottom: 2px solid #1b5e20;
+    }
+
+    .modal-success .modal-icon {
+        color: #4CAF50;
+    }
+
+    /* Error Modal */
+    .modal-error .modal-header {
+        background-color: #c62828; /* Red */
+        border-bottom: 2px solid #b71c1c;
+    }
+
+    .modal-error .modal-icon {
+        color: #f44336;
+    }
+
+    /* Warning Modal */
+    .modal-warning .modal-header {
+        background-color: #ef6c00; /* Orange */
+        border-bottom: 2px solid #e65100;
+    }
+
+    .modal-warning .modal-icon {
+        color: #ff9800;
+    }
+
+    /* Info Modal */
+    .modal-info .modal-header {
+        background-color: #1565c0; /* Blue */
+        border-bottom: 2px solid #0d47a1;
+    }
+
+    .modal-info .modal-icon {
+        color: #2196F3;
+    }
+
+    /* Pet Details in Success Modal */
+    .modal-pet-details {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 20px;
+        margin: 20px 0;
+        border: 1px solid #e9ecef;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #1a2332; /* Match sidebar color */
+    }
+
+    .detail-value {
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .modal-success-note {
+        text-align: center;
+        font-style: italic;
+        color: #86868b; /* Match your base description color */
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px dashed #ccc;
+        font-size: 14px;
+    }
+
+    /* Modal Buttons - Match Your Button Style */
+    .modal-footer {
+        padding: 20px 30px;
+        background: #f5f5f7; /* Match your main content background */
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: center;
+    }
+
+    .modal-btn {
+        padding: 12px 40px;
+        background: black;
+        color: white;
+        border: 2px solid black;
+        border-radius: 0;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        min-width: 120px;
+    }
+
+    .modal-btn:hover {
+        background: white;
+        color: black;
+    }
+
+    /* Form states when modal is active - FIXED */
+    .modal-blur {
+        filter: blur(3px);
+        opacity: 0.7;
+        pointer-events: none; /* Prevent interaction when modal is open */
+    }
+
+    /* Responsive */
     @media (max-width: 768px) {
+        .modal-container {
+            width: 95%;
+            max-width: 95%;
+        }
+        
+        .modal-content {
+            padding: 20px;
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+        }
+        
+        .modal-header h3 {
+            font-size: 18px;
+        }
+        
+        .modal-icon {
+            font-size: 36px;
+        }
+        
+        .modal-btn {
+            padding: 10px 30px;
+            min-width: 100px;
+        }
+        
         .register-pet-container {
             max-width: 95%;
             padding: 10px;
@@ -173,32 +392,72 @@
     }
 </style>
 
+<!-- Modal Overlay -->
+<div class="modal-overlay {% if show_modal %}active{% endif %}" id="messageModal">
+    <div class="modal-container modal-{{ modal_type|default:'info' }}">
+        <div class="modal-header">
+            <div class="modal-icon">
+                {% if modal_type == 'success' %}🎉
+                {% elif modal_type == 'error' %}❌
+                {% elif modal_type == 'warning' %}⚠️
+                {% else %}ℹ️{% endif %}
+            </div>
+            <h3>
+                {% if modal_type == 'success' %}Success!
+                {% elif modal_type == 'error' %}Error!
+                {% elif modal_type == 'warning' %}Warning!
+                {% else %}Information{% endif %}
+            </h3>
+        </div>
+        
+        <div class="modal-content">
+            <div class="modal-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        {% if 'modal' in message.tags %}
+                            {{ message|safe }}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="modal-btn" onclick="closeModalAndReset()">OK</button>
+        </div>
+    </div>
+</div>
+
 <div class="register-pet-container">
-    <form method="POST" class="register-pet-form" enctype="multipart/form-data">
+    <form method="POST" class="register-pet-form" enctype="multipart/form-data" id="petForm">
         {% csrf_token %}
         <p class="register-pet-header">Register Pet</p>
 
         <div class="form-group">
             <label for="pet-name">Pet Name *</label>
-            <input type="text" name="pet-name" placeholder="Enter Pet Name" required>
+            <input type="text" name="pet-name" id="pet-name" placeholder="Enter Pet Name" required 
+                   {% if clear_form %}value=""{% endif %}>
         </div>
 
         <div class="form-group">
             <label for="pet-age">Pet Age *</label>
-            <input type="number" name="pet-age" placeholder="Enter Pet Age" min="0" max="30" required>
+            <input type="number" name="pet-age" id="pet-age" placeholder="Enter Pet Age" min="0" max="30" required 
+                   {% if clear_form %}value=""{% endif %}>
         </div>
 
         <div class="form-group">
             <label for="pet-species">Pet Species *</label>
-            <input type="text" name="pet-species" placeholder="Enter what type of Species" required>
+            <input type="text" name="pet-species" id="pet-species" placeholder="Enter what type of Species" required 
+                   {% if clear_form %}value=""{% endif %}>
         </div>
 
         <div class="form-group">
             <label for="pet-breed">Pet Breed *</label>
-            <input type="text" name="pet-breed" placeholder="Enter Pet's Breed" required>
+            <input type="text" name="pet-breed" id="pet-breed" placeholder="Enter Pet's Breed" required 
+                   {% if clear_form %}value=""{% endif %}>
         </div>
 
-        <!-- Pet Traits Section (ADDED THIS) -->
+        <!-- Pet Traits Section -->
         <div class="traits-section">
             <label for="pet-traits">Pet Traits (Optional)</label>
             <span class="traits-info">Select up to 10 traits that describe the pet</span>
@@ -207,7 +466,8 @@
                 <div class="traits-checkbox-grid">
                     {% for trait in traits %}
                     <div class="trait-checkbox-item">
-                        <input type="checkbox" name="pet_traits" value="{{ trait.trait_id }}" id="trait_{{ trait.trait_id }}">
+                        <input type="checkbox" name="pet_traits" value="{{ trait.trait_id }}" id="trait_{{ trait.trait_id }}"
+                               {% if clear_form %}checked=false{% endif %}>
                         <label for="trait_{{ trait.trait_id }}">
                             {% if trait.trait_emoji %}
                             <span class="trait-emoji">{{ trait.trait_emoji }}</span>
@@ -227,25 +487,124 @@
         <div class="form-group">
             <label for="pet-medical">Pet Medical History (Optional)</label>
             <input type="file" name="pet_med_history" id="pet-medical" accept="image/*,.pdf">
+            <small style="color: #666; margin-top: 5px; display: block;">
+                Accepted formats: JPG, PNG, PDF (Max: 10MB)
+            </small>
         </div>
 
         <div class="form-group">
             <label for="pet-image">Pet Picture *</label>
             <input type="file" name="pet_image" id="pet-image" accept="image/*" required>
             <small style="color: #666; margin-top: 5px; display: block;">
-                Upload a clear photo of the pet
+                Upload a clear photo of the pet (Max: 5MB) - Accepted: JPG, PNG, GIF, WebP
             </small>
         </div>
 
-        <button type="submit" class="register-btn">Register Pet</button>
+        <button type="submit" class="register-btn" id="submitBtn">
+            <span id="btnText">Register Pet</span>
+            <span id="btnSpinner" style="display: none;">⏳ Processing...</span>
+        </button>
     </form>
 </div>
 
 <script>
-    // Optional: Display image preview
+    // Modal Functions
+    function showModal() {
+        const modal = document.getElementById('messageModal');
+        const form = document.getElementById('petForm');
+        modal.classList.add('active');
+        form.classList.add('modal-blur');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModalAndReset() {
+        const modal = document.getElementById('messageModal');
+        const form = document.getElementById('petForm');
+        
+        // Close modal first
+        modal.classList.remove('active');
+        
+        // Remove blur from form
+        setTimeout(() => {
+            form.classList.remove('modal-blur');
+        }, 300); // Match the modal close animation duration
+        
+        document.body.style.overflow = 'auto';
+        
+        // Clear form if success modal was shown
+        {% if clear_form %}
+        document.getElementById('petForm').reset();
+        const imagePreview = document.querySelector('.image-preview');
+        if (imagePreview) {
+            imagePreview.remove();
+        }
+        
+        // Reset traits info display
+        const traitsInfo = document.querySelector('.traits-info');
+        if (traitsInfo) {
+            traitsInfo.style.color = '#666';
+            traitsInfo.textContent = 'Select up to 10 traits that describe the pet';
+        }
+        {% endif %}
+        
+        // Reset button state
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        submitBtn.disabled = false;
+        btnText.style.display = 'inline';
+        btnSpinner.style.display = 'none';
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+    }
+
+    // Auto-show modal if there's a message
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if show_modal %}
+        setTimeout(showModal, 100);
+        
+        // Auto-close modal after 8 seconds (if user doesn't click OK)
+        setTimeout(function() {
+            if (document.getElementById('messageModal').classList.contains('active')) {
+                closeModalAndReset();
+            }
+        }, 8000);
+        {% endif %}
+    });
+
+    // Close modal on ESC key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModalAndReset();
+        }
+    });
+
+    // Close modal when clicking outside
+    document.getElementById('messageModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModalAndReset();
+        }
+    });
+
+    // Image preview functionality
     document.getElementById('pet-image').addEventListener('change', function(e) {
         const file = e.target.files[0];
         if (file) {
+            // Validate file size
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image file is too large. Maximum size is 5MB.');
+                this.value = '';
+                return;
+            }
+            
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                alert('Please select a valid image file (JPG, PNG, GIF, or WebP).');
+                this.value = '';
+                return;
+            }
+            
             const reader = new FileReader();
             reader.onload = function(e) {
                 // Remove any existing preview
@@ -258,9 +617,9 @@
                 const preview = document.createElement('div');
                 preview.className = 'image-preview';
                 preview.innerHTML = `
-                    <div style="margin-top: 10px; padding: 10px; border: 1px solid #ddd; display: inline-block;">
-                        <img src="${e.target.result}" style="max-width: 150px; max-height: 150px;">
-                        <p style="margin-top: 5px; font-size: 12px; color: #666;">Selected image preview</p>
+                    <div style="margin-top: 10px; padding: 10px; border: 2px solid #ccc; display: inline-block; background: #f9f9f9;">
+                        <img src="${e.target.result}" style="max-width: 150px; max-height: 150px; display: block;">
+                        <p style="margin-top: 5px; font-size: 12px; color: #666; text-align: center;">Preview of selected image</p>
                     </div>
                 `;
                 document.getElementById('pet-image').parentNode.appendChild(preview);
@@ -269,7 +628,7 @@
         }
     });
 
-    // Optional: Limit number of traits selected
+    // Limit number of traits selected
     document.addEventListener('DOMContentLoaded', function() {
         const checkboxes = document.querySelectorAll('input[name="pet_traits"]');
         const maxTraits = 10;
@@ -277,12 +636,39 @@
         checkboxes.forEach(checkbox => {
             checkbox.addEventListener('change', function() {
                 const checkedCount = document.querySelectorAll('input[name="pet_traits"]:checked').length;
+                const traitsInfo = document.querySelector('.traits-info');
+                
                 if (checkedCount > maxTraits) {
-                    alert(`You can only select up to ${maxTraits} traits.`);
+                    alert(`You can only select up to ${maxTraits} traits. Please unselect some.`);
                     this.checked = false;
+                }
+                
+                // Update info text
+                if (traitsInfo) {
+                    if (checkedCount >= maxTraits) {
+                        traitsInfo.style.color = '#c62828';
+                        traitsInfo.textContent = `Maximum ${maxTraits} traits selected.`;
+                    } else {
+                        traitsInfo.style.color = '#666';
+                        traitsInfo.textContent = `Select up to 10 traits that describe the pet (${checkedCount} selected)`;
+                    }
                 }
             });
         });
+    });
+
+    // Form submission handling
+    document.getElementById('petForm').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        
+        // Show loading state
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnSpinner.style.display = 'inline';
+        submitBtn.style.opacity = '0.7';
+        submitBtn.style.cursor = 'not-allowed';
     });
 </script>
 {% endblock %}

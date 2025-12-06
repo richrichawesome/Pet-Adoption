@@ -1,5 +1,7 @@
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
+from Admin.models import User
+from Admin.utils import log_audit
 import logging
 
 logger = logging.getLogger(__name__)
@@ -7,21 +9,34 @@ logger = logging.getLogger(__name__)
 @require_POST
 def logout_user(request):
     """
-    Simple logout view that clears session and redirects to login page
+    Logout view that logs the action and clears session
     """
+    user_id = request.session.get('user_id')
+    username = request.session.get('username')
+    
     try:
+        if user_id:
+            try:
+                user = User.objects.get(pk=user_id)
+                # Log the logout
+                log_audit(
+                    user,
+                    "Logout",
+                    f"User logged out from IP: {request.META.get('REMOTE_ADDR', 'Unknown')}",
+                    request
+                )
+            except User.DoesNotExist:
+                log_audit(
+                    None,
+                    "Logout",
+                    f"User {username} logged out (user not found in DB)",
+                    request
+                )
+        
         # Clear all session data
         request.session.flush()
         
-        # Alternative: Clear specific session keys
-        if 'user_id' in request.session:
-            del request.session['user_id']
-        if 'username' in request.session:
-            del request.session['username']
-        if 'role_id' in request.session:
-            del request.session['role_id']
-            
-        logger.info("User logged out successfully")
+        logger.info(f"User {username} logged out successfully")
         
     except Exception as e:
         logger.error(f"Error during logout: {e}")

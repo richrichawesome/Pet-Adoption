@@ -1,4 +1,3 @@
-<!-- Create manage_profile.html -->
 {% extends "main/base.html" %}
 {% block page_content %}
 <style>
@@ -28,6 +27,7 @@
         border: 3px solid #333;
         padding: 30px;
         border-radius: 10px;
+        position: relative;
     }
 
     .profile-avatar {
@@ -68,12 +68,13 @@
         border: 2px solid #333;
         font-size: 16px;
         transition: all 0.3s;
+        border-radius: 5px;
     }
 
     .form-group input:focus {
         outline: none;
-        border-color: #666;
-        box-shadow: 0 0 0 3px rgba(0,0,0,0.1);
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
     }
 
     .form-grid {
@@ -92,20 +93,21 @@
     }
 
     .save-btn {
-        background: #333;
+        background: #4CAF50;
         color: white;
-        border: 2px solid #333;
+        border: 2px solid #4CAF50;
         padding: 12px 30px;
         font-weight: bold;
         cursor: pointer;
         text-transform: uppercase;
         letter-spacing: 1px;
         transition: all 0.3s;
+        border-radius: 5px;
     }
 
     .save-btn:hover {
-        background: white;
-        color: #333;
+        background: #45a049;
+        border-color: #45a049;
     }
 
     .cancel-btn {
@@ -118,11 +120,12 @@
         text-transform: uppercase;
         letter-spacing: 1px;
         transition: all 0.3s;
+        border-radius: 5px;
     }
 
     .cancel-btn:hover {
-        background: white;
-        color: #666;
+        background: #555;
+        border-color: #555;
     }
 
     .password-note {
@@ -130,6 +133,33 @@
         color: #666;
         margin-top: 5px;
         font-style: italic;
+    }
+
+    .error-message {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+    }
+
+    .success-message {
+        color: #28a745;
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+    }
+
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
     }
 
     @media (max-width: 768px) {
@@ -154,6 +184,13 @@
     </div>
 
     <div class="profile-card">
+        <div class="loading-overlay" id="loadingOverlay">
+            <div style="text-align: center;">
+                <i class="fas fa-spinner fa-spin fa-2x" style="color: #4CAF50;"></i>
+                <p style="margin-top: 10px; color: #333;">Updating profile...</p>
+            </div>
+        </div>
+
         <div class="profile-avatar">
             <div class="avatar-circle">
                 <i class="fas fa-user"></i>
@@ -164,6 +201,9 @@
 
         <form id="profileForm" method="POST" action="{% url 'update_profile' %}">
             {% csrf_token %}
+            
+            <div id="formError" class="error-message"></div>
+            <div id="formSuccess" class="success-message"></div>
             
             <div class="form-grid">
                 <div class="form-group">
@@ -188,15 +228,16 @@
             </div>
             
             <div class="form-group">
-                <label for="currentPassword">Current Password (required for changes)</label>
-                <input type="password" id="currentPassword" name="current_password" required>
+                <label for="currentPassword">Current Password (required for sensitive changes)</label>
+                <input type="password" id="currentPassword" name="current_password">
+                <div class="password-note">Required only if changing email, username, or password</div>
             </div>
             
             <div class="form-grid">
                 <div class="form-group">
                     <label for="newPassword">New Password</label>
                     <input type="password" id="newPassword" name="new_password">
-                    <div class="password-note">Leave empty to keep current password</div>
+                    <div class="password-note">Leave empty to keep current password. Minimum 8 characters.</div>
                 </div>
                 
                 <div class="form-group">
@@ -207,28 +248,134 @@
             
             <div class="form-actions">
                 <button type="button" class="cancel-btn" onclick="window.location.href='{% url 'admin_dashboard' %}'">Cancel</button>
-                <button type="submit" class="save-btn">Save Changes</button>
+                <button type="submit" class="save-btn" id="submitBtn">Save Changes</button>
             </div>
         </form>
     </div>
 </div>
 
 <script>
-    document.getElementById('profileForm').addEventListener('submit', function(e) {
-        const newPassword = document.getElementById('newPassword').value;
-        const confirmPassword = document.getElementById('confirmPassword').value;
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('profileForm');
+    const formError = document.getElementById('formError');
+    const formSuccess = document.getElementById('formSuccess');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    const currentEmail = "{{ user.user_email|escapejs }}";
+    const currentUsername = "{{ user.username|escapejs }}";
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
         
-        if (newPassword && newPassword.length < 8) {
-            e.preventDefault();
-            alert('Password must be at least 8 characters long');
+        // Reset messages
+        formError.style.display = 'none';
+        formSuccess.style.display = 'none';
+        
+        // Get form values
+        const email = document.getElementById('email').value.trim();
+        const username = document.getElementById('username').value.trim();
+        const currentPassword = document.getElementById('currentPassword').value.trim();
+        const newPassword = document.getElementById('newPassword').value.trim();
+        const confirmPassword = document.getElementById('confirmPassword').value.trim();
+        
+        // Check if sensitive fields are being changed
+        const isChangingEmail = email !== currentEmail;
+        const isChangingUsername = username !== currentUsername;
+        const isChangingPassword = newPassword.length > 0;
+        
+        // Validate password changes
+        if (isChangingPassword) {
+            if (newPassword.length < 8) {
+                showError('Password must be at least 8 characters long');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showError('New passwords do not match');
+                return;
+            }
+        }
+        
+        // Check if current password is required
+        if ((isChangingEmail || isChangingUsername || isChangingPassword) && !currentPassword) {
+            showError('Current password is required when changing email, username, or password');
             return;
         }
         
-        if (newPassword !== confirmPassword) {
-            e.preventDefault();
-            alert('New passwords do not match');
-            return;
-        }
+        // Show loading and disable button
+        loadingOverlay.style.display = 'flex';
+        submitBtn.disabled = true;
+        
+        // Submit via AJAX
+        const formData = new FormData(form);
+        
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess(data.message);
+                // Refresh page after 2 seconds to show updated info
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            } else {
+                showError(data.message);
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            showError('An error occurred. Please try again.');
+            submitBtn.disabled = false;
+        })
+        .finally(() => {
+            loadingOverlay.style.display = 'none';
+        });
     });
+    
+    function showError(message) {
+        formError.textContent = message;
+        formError.style.display = 'block';
+        formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    function showSuccess(message) {
+        formSuccess.textContent = message;
+        formSuccess.style.display = 'block';
+        formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    // Optional: Show/hide current password requirement based on changes
+    const emailInput = document.getElementById('email');
+    const usernameInput = document.getElementById('username');
+    const newPasswordInput = document.getElementById('newPassword');
+    const currentPasswordNote = document.querySelector('.form-group:nth-child(5) .password-note');
+    
+    function updatePasswordNote() {
+        const emailChanged = emailInput.value.trim() !== currentEmail;
+        const usernameChanged = usernameInput.value.trim() !== currentUsername;
+        const passwordChanged = newPasswordInput.value.trim().length > 0;
+        
+        if (emailChanged || usernameChanged || passwordChanged) {
+            currentPasswordNote.textContent = 'Current password is REQUIRED for these changes';
+            currentPasswordNote.style.color = '#dc3545';
+            currentPasswordNote.style.fontWeight = 'bold';
+        } else {
+            currentPasswordNote.textContent = 'Required only if changing email, username, or password';
+            currentPasswordNote.style.color = '#666';
+            currentPasswordNote.style.fontWeight = 'normal';
+        }
+    }
+    
+    emailInput.addEventListener('input', updatePasswordNote);
+    usernameInput.addEventListener('input', updatePasswordNote);
+    newPasswordInput.addEventListener('input', updatePasswordNote);
+});
 </script>
 {% endblock %}

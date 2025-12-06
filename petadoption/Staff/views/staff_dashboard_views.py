@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from Admin.models import User, Pet, Adoption_Applicaiton
 from django.db.models import Count, Max
-from datetime import datetime, timedelta
+from django.utils.timezone import now, timedelta  # CHANGED THIS LINE
 
 def staff_dashboard(request):
     user_id = request.session.get('user_id')
@@ -20,7 +20,7 @@ def staff_dashboard(request):
     pending_applications = Adoption_Applicaiton.objects.filter(adopt_status='pending').count()
     
     # Recent activity (last 7 days)
-    week_ago = datetime.now() - timedelta(days=7)
+    week_ago = now() - timedelta(days=7)  # CHANGED THIS LINE - use now() instead of datetime.now()
     recent_pets = Pet.objects.filter(registered_at__gte=week_ago).count()
     recent_applications = Adoption_Applicaiton.objects.filter(submitted_at__gte=week_ago).count()
     

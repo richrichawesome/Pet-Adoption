@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from django.db import IntegrityError
 from Admin.models import User, Role
+from Admin.utils import log_audit  # Import the audit logging function
 
 def register_user(request):
     if request.method == 'POST':
@@ -31,6 +32,10 @@ def register_user(request):
         if errors:
             for error in errors:
                 messages.error(request, error)
+            # Log failed registration attempt
+            log_audit(None, "Failed Registration", 
+                     f"Failed registration attempt for username: {username}, email: {email}", 
+                     request)
             return render(request, 'main/register_user.html')
         
         try:
@@ -52,13 +57,26 @@ def register_user(request):
                 role=user_role  
             )
             
+            # Log successful registration
+            log_audit(new_user, "Registration", 
+                     f"New user registered: {username} ({first_name} {last_name})", 
+                     request)
+            
             messages.success(request, "Registration successful! You can now login.")
             return redirect('login')
             
         except IntegrityError as e:
+            # Log registration error
+            log_audit(None, "Registration Error", 
+                     f"Registration failed for {username}: {str(e)}", 
+                     request)
             messages.error(request, f"Registration failed: {str(e)}")
             return render(request, 'main/register_user.html')
         except Exception as e:
+            # Log general error
+            log_audit(None, "Registration Error", 
+                     f"Error during registration for {username}: {str(e)}", 
+                     request)
             messages.error(request, f"An error occurred: {str(e)}")
             return render(request, 'main/register_user.html')
     

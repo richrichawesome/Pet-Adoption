@@ -81,11 +81,6 @@
             <span>Dashboard</span>
         </a>
 
-        <a href="{% url 'adoption_page' %}" class="nav-item {% if active_page == 'adoption_page' %}active{% endif %}">
-            <div class="nav-icon"><i class="fas fa-search"></i></div>
-            <span>Browse Pets</span>
-        </a>
-
         <a href="{% url 'pending_applications' %}" class="nav-item {% if active_page == 'pending_applications' %}active{% endif %}">
             <div class="nav-icon"><i class="fas fa-clipboard-check"></i></div>
             <span>Pending Applications</span>
@@ -101,13 +96,7 @@
             <span>Registered Pets</span>
         </a>
         
-        <!-- Optional: Add if staff should manage other staff -->
-        {% comment %}
-        <a href="{% url 'manage_staff' %}" class="nav-item {% if active_page == 'manage_staff' %}active{% endif %}">
-            <div class="nav-icon"><i class="fas fa-user-friends"></i></div>
-            <span>Team Members</span>
-        </a>
-        {% endcomment %}
+        
         {% endif %}
     </div>
 

@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from ..models import User
 from django.contrib.auth.hashers import check_password
+from Admin.utils import log_audit
 
 def login(request):
     if request.method == "POST":
@@ -21,6 +22,8 @@ def login(request):
                 request.session['role_id'] = user.role.role_id
                 request.session['role_name'] = user.role.role_name
                 role_id = user.role.role_id
+
+                log_audit(user, "Login", f"User logged in successfully from IP: {request.META.get('REMOTE_ADDR')}", request)
 
                 if role_id == 3:
                     return redirect('admin_dashboard') 

@@ -1,11 +1,12 @@
 # Admin/utils.py
 from django.utils.timezone import now
-from .models import AuditLog
+from django.contrib.auth.hashers import check_password
+from .models import AuditLog, User
 
 def log_audit(user, action, description, request=None):
     """Helper function to create audit logs"""
     audit_log = AuditLog(
-        user=user,
+        user=user,  # This can be None for system actions
         action=action,
         description=description
     )
@@ -23,3 +24,12 @@ def log_audit(user, action, description, request=None):
     
     audit_log.save()
     return audit_log
+
+def verify_current_password(user_id, current_password):
+    """Helper to verify current password correctly"""
+    try:
+        user = User.objects.get(pk=user_id)
+        # Use check_password function from Django's auth hashers
+        return check_password(current_password, user.user_pass)
+    except User.DoesNotExist:
+        return False

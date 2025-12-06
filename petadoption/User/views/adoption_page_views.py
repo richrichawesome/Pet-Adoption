@@ -7,6 +7,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.core.files.storage import FileSystemStorage
 import json
 import os
+from Admin.utils import log_audit
 
 def adoption_page(request):
     user_id = request.session.get('user_id')
@@ -33,25 +34,39 @@ def adoption_page(request):
     # Start with available pets
     available_pets = Pet.objects.filter(pet_status='available').order_by('-registered_at')
     
-    # Apply trait filtering if traits are selected
+    # Calculate match percentage for each pet if traits are selected
     if selected_traits:
         # Convert trait IDs to integers
         trait_ids = [int(tid) for tid in selected_traits if tid.isdigit()]
         
-        # Get pets that have ALL selected traits
+        # Get pets that have at least one matching trait
         filtered_pets = []
         for pet in available_pets:
             pet_trait_ids = pet.traits.values_list('trait_id', flat=True)
+            
             # Count how many selected traits this pet has
             matching_traits = len(set(trait_ids) & set(pet_trait_ids))
             if matching_traits > 0:
+                # Calculate percentage match
+                match_percentage = int((matching_traits / len(trait_ids)) * 100)
+                
+                # Create match details for display
+                match_details = {
+                    'match_count': matching_traits,
+                    'total_selected': len(trait_ids),
+                    'percentage': match_percentage,
+                    'match_level': get_match_level(match_percentage)
+                }
+                
                 filtered_pets.append({
                     'pet': pet,
-                    'match_score': matching_traits  # How many traits match
+                    'match_score': matching_traits,
+                    'match_percentage': match_percentage,
+                    'match_details': match_details
                 })
         
-        # Sort by match score (descending) and then by registration date
-        filtered_pets.sort(key=lambda x: (-x['match_score'], x['pet'].registered_at))
+        # Sort by match percentage (descending), then match count, then registration date
+        filtered_pets.sort(key=lambda x: (-x['match_percentage'], -x['match_score'], x['pet'].registered_at))
         
         # Extract just the pet objects for pagination
         pets_list = [item['pet'] for item in filtered_pets]
@@ -61,11 +76,13 @@ def adoption_page(request):
         page_number = request.GET.get('page')
         pets = paginator.get_page(page_number)
         
-        # Add match scores back to paginated pets
+        # Add match information back to paginated pets
         for pet in pets:
             for item in filtered_pets:
                 if item['pet'].pet_id == pet.pet_id:
                     pet.match_score = item['match_score']
+                    pet.match_percentage = item['match_percentage']
+                    pet.match_details = item['match_details']
                     break
     else:
         # No filtering, just paginate normally
@@ -84,6 +101,21 @@ def adoption_page(request):
     }
     
     return render(request, 'main/adoption_page.html', context)
+
+def get_match_level(percentage):
+    """Determine match level based on percentage"""
+    if percentage >= 90:
+        return "Perfect Match"
+    elif percentage >= 75:
+        return "Great Match"
+    elif percentage >= 60:
+        return "Good Match"
+    elif percentage >= 40:
+        return "Fair Match"
+    elif percentage >= 20:
+        return "Some Match"
+    else:
+        return "Low Match"
 
 @csrf_exempt
 def submit_adoption_application(request, pet_id):
@@ -141,6 +173,12 @@ def submit_adoption_application(request, pet_id):
             reason_for_adoption=reason_for_adoption,
             id_upload=id_upload,
             adopt_status='pending'
+        )
+        log_audit(
+            user,
+            "Submit Adoption Application",
+            f"Submitted adoption application #{application.adopt_id} for pet {pet.pet_name}",
+            request
         )
         
         return JsonResponse({

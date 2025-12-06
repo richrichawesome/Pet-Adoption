@@ -3,7 +3,7 @@
 <style>
     .reports-container {
         padding: 30px;
-        max-width: 1000px;
+        max-width: 1200px;
         margin: 0 auto;
     }
 
@@ -22,10 +22,17 @@
         letter-spacing: 2px;
     }
 
+    .page-header p {
+        color: #666;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+
     .reports-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
         gap: 25px;
+        margin-bottom: 40px;
     }
 
     .report-card {
@@ -35,11 +42,15 @@
         text-align: center;
         border-radius: 10px;
         transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
     }
 
     .report-card:hover {
         transform: translateY(-5px);
         box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border-color: #4CAF50;
     }
 
     .report-icon {
@@ -57,8 +68,9 @@
 
     .report-card p {
         color: #666;
-        margin-bottom: 20px;
+        margin-bottom: 25px;
         line-height: 1.5;
+        flex-grow: 1;
     }
 
     .export-form {
@@ -67,6 +79,7 @@
         padding: 25px;
         margin-top: 30px;
         border-radius: 10px;
+        display: none;
     }
 
     .form-group {
@@ -82,9 +95,10 @@
 
     .form-group input {
         width: 100%;
-        padding: 10px;
+        padding: 12px;
         border: 2px solid #333;
         font-size: 16px;
+        border-radius: 5px;
     }
 
     .export-btn {
@@ -96,87 +110,243 @@
         cursor: pointer;
         font-size: 16px;
         width: 100%;
+        border-radius: 5px;
+        transition: background 0.3s;
     }
 
     .export-btn:hover {
         background: #45a049;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .pdf-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        flex: 1;
+        text-align: center;
+        border-radius: 5px;
+        transition: background 0.3s;
+    }
+
+    .pdf-btn:hover {
+        background: #c82333;
+        color: white;
+        text-decoration: none;
+    }
+
+    .csv-btn {
+        background: #333;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        flex: 1;
+        text-align: center;
+        border-radius: 5px;
+        transition: background 0.3s;
+    }
+
+    .csv-btn:hover {
+        background: #555;
+        color: white;
+        text-decoration: none;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .cancel-form-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-weight: bold;
+        cursor: pointer;
+        flex: 1;
+        border-radius: 5px;
+        transition: background 0.3s;
+    }
+
+    .cancel-form-btn:hover {
+        background: #5a6268;
+    }
+
+    .info-text {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        color: #666;
     }
 </style>
 
 <div class="reports-container">
     <div class="page-header">
         <h2>Export Reports</h2>
-        <p>Generate and export system reports for analysis</p>
+        <p>Generate and export system reports for analysis and record keeping</p>
+    </div>
+
+    <div class="info-text">
+        <strong>📋 Report Information:</strong> All PDF reports are professionally formatted with tables, headers, and summaries. 
+        CSV exports are available for data processing. PDF reports include timestamps and are suitable for official documentation.
     </div>
 
     <div class="reports-grid">
+        <!-- Adoption Report Card -->
         <div class="report-card">
             <div class="report-icon">📊</div>
             <h3>Adoption Report</h3>
-            <p>Export all adoption applications with status, dates, and applicant information.</p>
-            <button onclick="showAdoptionForm()" style="background: #333; color: white; border: none; padding: 12px 25px; font-weight: bold; cursor: pointer;">
-                Export Adoption Report
-            </button>
+            <p>Export all adoption applications with status, dates, and applicant information. PDF includes summary statistics and professional formatting.</p>
+            <div class="btn-group">
+                <button onclick="showAdoptionForm()" class="pdf-btn">
+                    <i class="fas fa-file-pdf"></i> PDF Report
+                </button>
+                <a href="{% url 'export_adoption_report' %}" class="csv-btn">
+                    <i class="fas fa-file-csv"></i> CSV Export
+                </a>
+            </div>
         </div>
 
+        <!-- Audit Trail Card -->
         <div class="report-card">
             <div class="report-icon">📋</div>
             <h3>Audit Trail</h3>
-            <p>Export complete system activity logs with user actions and timestamps.</p>
-            <a href="{% url 'export_logs' %}" style="background: #333; color: white; border: none; padding: 12px 25px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block;">
-                Export Audit Logs
-            </a>
+            <p>Export complete system activity logs with user actions and timestamps. PDF includes filtering options and professional formatting.</p>
+            <div class="btn-group">
+                <button onclick="showAuditForm()" class="pdf-btn">
+                    <i class="fas fa-file-pdf"></i> PDF Report
+                </button>
+                <a href="{% url 'export_logs' %}" class="csv-btn">
+                    <i class="fas fa-file-csv"></i> CSV Export
+                </a>
+            </div>
         </div>
 
+        <!-- Pet Inventory Card -->
         <div class="report-card">
             <div class="report-icon">🐾</div>
             <h3>Pet Inventory</h3>
-            <p>Export complete list of all pets with their status, species, and breed information.</p>
-            <button onclick="showPetForm()" style="background: #333; color: white; border: none; padding: 12px 25px; font-weight: bold; cursor: pointer;">
-                Export Pet Report
-            </button>
+            <p>Export complete list of all pets with their status, species, breed, and registration information. Professionally formatted PDF report.</p>
+            <div class="btn-group">
+                <a href="{% url 'export_pet_pdf' %}" class="pdf-btn" style="width: 100%;">
+                    <i class="fas fa-file-pdf"></i> PDF Report
+                </a>
+            </div>
         </div>
     </div>
 
     <!-- Adoption Report Form -->
-    <div id="adoptionForm" class="export-form" style="display: none;">
-        <h3 style="margin-top: 0; margin-bottom: 20px;">Adoption Report Export</h3>
-        <form method="GET" action="{% url 'export_adoption_report' %}">
+    <div id="adoptionForm" class="export-form">
+        <h3 style="margin-top: 0; margin-bottom: 20px; color: #333;">
+            <i class="fas fa-file-pdf"></i> Adoption Report PDF Export
+        </h3>
+        <form method="GET" action="{% url 'export_adoption_pdf' %}">
             <div class="form-group">
-                <label for="date_from">Date From (optional)</label>
+                <label for="date_from"><i class="fas fa-calendar-alt"></i> Date From (optional)</label>
                 <input type="date" id="date_from" name="date_from">
+                <small style="color: #666; display: block; margin-top: 5px;">Leave empty for all records</small>
             </div>
             
             <div class="form-group">
-                <label for="date_to">Date To (optional)</label>
+                <label for="date_to"><i class="fas fa-calendar-alt"></i> Date To (optional)</label>
                 <input type="date" id="date_to" name="date_to">
+                <small style="color: #666; display: block; margin-top: 5px;">Leave empty for all records</small>
             </div>
             
-            <button type="submit" class="export-btn">
-                <i class="fas fa-download"></i> Export to CSV
-            </button>
+            <div class="form-actions">
+                <button type="button" class="cancel-form-btn" onclick="hideAllForms()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="export-btn">
+                    <i class="fas fa-download"></i> Generate & Download PDF
+                </button>
+            </div>
         </form>
     </div>
 
-    <!-- Pet Report Form -->
-    <div id="petForm" class="export-form" style="display: none;">
-        <h3 style="margin-top: 0; margin-bottom: 20px;">Pet Inventory Export</h3>
-        <p>Export complete pet inventory (Coming Soon)</p>
-        <button class="export-btn" disabled>
-            <i class="fas fa-download"></i> Export to CSV (Coming Soon)
-        </button>
+    <!-- Audit Trail Form -->
+    <div id="auditForm" class="export-form">
+        <h3 style="margin-top: 0; margin-bottom: 20px; color: #333;">
+            <i class="fas fa-file-pdf"></i> Audit Trail PDF Export
+        </h3>
+        <form method="GET" action="{% url 'export_audit_pdf' %}">
+            <div class="form-group">
+                <label for="audit_action"><i class="fas fa-search"></i> Action Filter (optional)</label>
+                <input type="text" id="audit_action" name="action" placeholder="e.g., Login, Add Pet">
+            </div>
+            
+            <div class="form-group">
+                <label for="audit_user"><i class="fas fa-user"></i> User Filter (optional)</label>
+                <input type="text" id="audit_user" name="user" placeholder="Username or name">
+            </div>
+            
+            <div class="form-group">
+                <label for="audit_date_from"><i class="fas fa-calendar-alt"></i> Date From (optional)</label>
+                <input type="date" id="audit_date_from" name="date_from">
+            </div>
+            
+            <div class="form-group">
+                <label for="audit_date_to"><i class="fas fa-calendar-alt"></i> Date To (optional)</label>
+                <input type="date" id="audit_date_to" name="date_to">
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="cancel-form-btn" onclick="hideAllForms()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="export-btn">
+                    <i class="fas fa-download"></i> Generate & Download PDF
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
 <script>
     function showAdoptionForm() {
+        hideAllForms();
         document.getElementById('adoptionForm').style.display = 'block';
-        document.getElementById('petForm').style.display = 'none';
+        window.scrollTo({ top: document.getElementById('adoptionForm').offsetTop - 50, behavior: 'smooth' });
     }
     
-    function showPetForm() {
-        document.getElementById('petForm').style.display = 'block';
-        document.getElementById('adoptionForm').style.display = 'none';
+    function showAuditForm() {
+        hideAllForms();
+        document.getElementById('auditForm').style.display = 'block';
+        window.scrollTo({ top: document.getElementById('auditForm').offsetTop - 50, behavior: 'smooth' });
     }
+    
+    function hideAllForms() {
+        document.getElementById('adoptionForm').style.display = 'none';
+        document.getElementById('auditForm').style.display = 'none';
+    }
+    
+    // Set today's date as default for date_to field
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const dateToInputs = document.querySelectorAll('input[type="date"]');
+        dateToInputs.forEach(input => {
+            if (input.id === 'date_to' || input.id === 'audit_date_to') {
+                input.value = today;
+            }
+        });
+    });
 </script>
 {% endblock %}

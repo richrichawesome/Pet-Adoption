@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect
 from ..models import User, Pet, Role, Adoption_Applicaiton, AuditLog
 from django.db.models import Count
 from django.db.models.functions import TruncMonth
-from datetime import datetime, timedelta
+from django.utils.timezone import now, timedelta
 
 def admin_dashboard(request):
     user_id = request.session.get('user_id')
@@ -31,7 +31,7 @@ def admin_dashboard(request):
     recent_pets = Pet.objects.all().order_by('-registered_at')[:5]
     
     # Monthly adoption statistics - FIXED: Use submitted_at instead of updated_at
-    last_6_months = datetime.now() - timedelta(days=180)
+    last_6_months = now() - timedelta(days=180)
     monthly_approved = Adoption_Applicaiton.objects.filter(
         adopt_status='approved',
         submitted_at__gte=last_6_months  # CHANGED: updated_at -> submitted_at
